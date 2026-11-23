@@ -268,11 +268,43 @@ fill_display:
 str_at_display:    ld hl,(display_fb_active)
 			ld b,0
 		ld c,a
+
+if BASE_KEV = 1 
+		; need to store and inc raw pos if using direct write
+		ld a, (cli_autodisplay)
+		cp 3
+		jr nz, .nodir1
+
+		ld a,c
+		ld (f_cursor_ptr),a
+
+		.nodir1:
+endif
+
 		add hl,bc
 .sad1: 		LD   A, (DE)        ;Get character from string
             OR   A              ;Null terminator?
             RET  Z              ;Yes, so finished
 		ld (hl),a
+
+if BASE_KEV = 1 
+; test for 3 in cli_autodisplay if set then do direct write to lcd of that char pos in c
+; only available for my hardware and not cpm etc
+		push hl
+		ld l, a
+
+		ld a, (cli_autodisplay)
+		cp 3
+		jr nz, .nodir2
+		ld a, (f_cursor_ptr)
+		call fLCD_Pos
+		ld a, l
+		call fLCD_Data
+		ld hl,f_cursor_ptr
+		inc (hl)
+		.nodir2:
+		pop hl
+endif
 	inc hl
 
 		; detect if about to print past the bottom right char

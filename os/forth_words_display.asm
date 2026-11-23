@@ -139,9 +139,10 @@ endif
 
 
 		ld a,(cli_autodisplay)
-;		cp 0
-		or a
-		jr z, .enoupdate
+		cp 1
+;		or a
+		jr nz, .enoupdate
+		; if set to auto update then do so
 				call update_display
 		.enoupdate:
 
@@ -306,9 +307,10 @@ endif
 		ld a, (f_cursor_ptr)
 		call str_at_display
 		ld a,(cli_autodisplay)
-;		cp 0
-		or a
-		jr z, .noupdate
+		cp 1
+;		or a
+		jr nz, .noupdate
+		; if set to auto update then do so
 				call update_display
 		.noupdate:
 
@@ -701,7 +703,7 @@ endif
 .AUTODSP:
 	CWHEAD .MENU 79 "ADSP" 4 WORD_FLAG_CODE
 ; | ADSP ( u1 --  ) Enable/Disable Auto screen updates (SLOW). | DONE
-; | | If off, use DRAW to refresh. Default is on. $0003 will enable direct screen writes (TODO) 
+; | | If #0, use DRAW to refresh. Default is #1. #3 will enable direct screen writes bypassing full screen buffer updates for each write. 
 
 		FORTH_DSP_VALUEHL     			; TODO skip type check and assume number.... lol
 

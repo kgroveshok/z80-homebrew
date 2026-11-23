@@ -89,6 +89,9 @@ Langague Enhancements:
 
 Core Firmware Enhancements:
 
+
+
+
 * TODO Make sure to reafirm the CE SPI lines are down on boot before storage access otherwise could be bad
 * TODO EEPROM Defrag
 * TODO Put format type into one of the header bytes to allow for a new storage format
@@ -274,6 +277,13 @@ Enter a line, save in memory, provide scrolling and editing of in memory and the
 
 Done Items
 ----------
+
+23rd Nov 2026
+-------------
+
+* DONE Finally implemented #3 ADSP which enables direct draw rather than refreshing display frame buffer for every write. Doubles screen update rate.
+* DONE Add a direct screen write option rather than having full screen buffer updates. Write to buffer but dont update instead place char directly. Use the ASDP word to select this option. Update str_at_display function and only enable if using my hardware and not cpm etc
+
 
 17th Oct 2026
 -------------

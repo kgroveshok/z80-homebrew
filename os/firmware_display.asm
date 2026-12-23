@@ -581,24 +581,26 @@ endif
 
 		cp KEY_UP
 		jr z, .mgoup
-		cp 'a'
+		cp 'a'              ; CP/M
 		jr z, .mgoup
 		cp KEY_DOWN
 		jr z, .mgod
-		cp 'z'
+		cp 'z'             ; CP/M
 		jr z, .mgod
-		cp ' '
+		cp ' '             ; CP/M
 		jr z, .goend
 		cp KEY_RIGHT
 		jr z, .goend
 		cp KEY_CR
 		jr z, .goend
-		cp 'q'
+		cp 'q'                 ; CP/M
 		jr z, .goback
 
 		cp KEY_LEFT
 		jr z, .goback
 		cp KEY_BS
+		jr z, .goback
+		cp 'x'                 ; CP/M
 		jr z, .goback
 		jp .mloop
 

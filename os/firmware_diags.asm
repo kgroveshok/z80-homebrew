@@ -544,6 +544,8 @@ create_startup:
 ;	dw game3sc
 ;	dw game3vsi
 ;	dw game3vs
+       dw maze
+       dw fibo
        dw odlifea
        dw odlifeb
        dw odlifec

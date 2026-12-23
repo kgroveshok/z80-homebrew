@@ -370,7 +370,11 @@ odlifeh:      db ": lrow #35 #3 do i v0! lchk #5 = not if x i #4 at . then loop 
 odlifez:      db ": odl cls linit repeat scroll lrow #1 pause lnc #0 = until ;",0
 
 
+; A fibonaci sequece in forth
+fibo:         db ": fibo #1 #2 #20 #0 do dup rot + dup .> bl .> loop ;",0
 
+; Maze demo. Use #0/#1 scratch locations to change the display characters
+maze:        db ": maze #20 #0 do #38 #0 do #0 #2 rnd scratch @ i #4 at emit loop scroll loop ;",0 
 
 ; minesweeper/battleship finding game
 ; draws a game board of random ship/mine positions

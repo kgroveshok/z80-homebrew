@@ -192,7 +192,7 @@
 803b			 
 803b ..			buildtime: db   "Build: " 
 8042					include "romtimestamp.asm" 
-8042 ..			db '2026-11-23 17:54' 
+8042 ..			db '2026-12-23 09:45' 
 # End of file romtimestamp.asm
 8052 00				   db 0 
 8053			 
@@ -1034,9 +1034,9 @@
 8070 cd 15 88				call clear_display  
 8073			  
 8073			  
-8073 cd 52 d8				call lcd_init		; lcd hardware first as some screen functions called during key_init e.g. cursor shapes  
+8073 cd d6 d8				call lcd_init		; lcd hardware first as some screen functions called during key_init e.g. cursor shapes  
 8076			  
-8076 cd f4 d8			call key_init  
+8076 cd 78 d9			call key_init  
 8079 cd e9 80			call storage_init  
 807c				if TAPE_SUPPORT  
 807c cd 1e 90				call tape_init  
@@ -4923,7 +4923,7 @@
 884d			update_display: 
 884d e5				push hl 
 884e 2a c1 eb			ld hl, (display_fb_active) 
-8851 cd 69 d8			call write_display 
+8851 cd ed d8			call write_display 
 8854 e1				pop hl 
 8855 c9				ret 
 8856			 
@@ -5169,7 +5169,7 @@
 88f9			 
 88f9					; handle key 
 88f9			 
-88f9 cd fe d8				call cin_wait 
+88f9 cd 82 d9				call cin_wait 
 88fc			 
 88fc fe 05				cp KEY_UP 
 88fe 28 2b				jr z, .mgoup 
@@ -6062,7 +6062,7 @@
 8b61			if BASE_CPM 
 8b61					call cin_wait 
 8b61			else 
-8b61 cd 04 d9				call cin    ; _wait 
+8b61 cd 88 d9				call cin    ; _wait 
 8b64			endif 
 8b64			;		cp 0 
 8b64 b7					or a 
@@ -8418,16 +8418,16 @@
 8e61 e5			      push  HL 
 8e62			 
 8e62			      ; Initialise free list struct 
-8e62 21 22 d9		      ld    HL, heap_start 
-8e65 22 1d d9		      ld    (free_list), HL 
+8e62 21 a6 d9		      ld    HL, heap_start 
+8e65 22 a1 d9		      ld    (free_list), HL 
 8e68 21 00 00		      ld    HL, 0 
-8e6b 22 1f d9		      ld    (free_list+2), HL 
+8e6b 22 a3 d9		      ld    (free_list+2), HL 
 8e6e			 
 8e6e			      ; Insert first free block at bottom of heap, consumes entire heap 
 8e6e 21 72 e2		      ld    HL, heap_start+heap_size-4 
-8e71 22 22 d9		      ld    (heap_start), HL        ; Next block (end of free list) 
-8e74 21 50 09		      ld    HL, heap_size-4 
-8e77 22 24 d9		      ld    (heap_start+2), HL      ; Block size 
+8e71 22 a6 d9		      ld    (heap_start), HL        ; Next block (end of free list) 
+8e74 21 cc 08		      ld    HL, heap_size-4 
+8e77 22 a8 d9		      ld    (heap_start+2), HL      ; Block size 
 8e7a			 
 8e7a			      ; Insert end of free list block at top of heap - two null words will 
 8e7a			      ; terminate the free list 
@@ -8560,7 +8560,7 @@
 8e9e 44			      ld    B, H                    ; Move want to BC 
 8e9f 4d			      ld    C, L 
 8ea0			 
-8ea0 21 1d d9		      ld    HL, free_list           ; Store prev_free ptr to stack 
+8ea0 21 a1 d9		      ld    HL, free_list           ; Store prev_free ptr to stack 
 8ea3 dd 75 04		      ld    (IX+4), L 
 8ea6 dd 74 05		      ld    (IX+5), H 
 8ea9			 
@@ -8839,7 +8839,7 @@
 8f72			 
 8f72			      ; Loop through the free list to find the first block with an address 
 8f72			      ; higher than the block being freed 
-8f72 21 1d d9		      ld    HL, free_list 
+8f72 21 a1 d9		      ld    HL, free_list 
 8f75			 
 8f75			free_find_higher_block: 
 8f75 5e			      ld    E, (HL)                 ; Load next ptr from free block 
@@ -10267,7 +10267,7 @@
 922b 21 00 00			ld hl, 0 
 922e 22 3b ea			ld (tape_sync+2), hl 
 9231			 
-9231 cd 04 d9			call cin 
+9231 cd 88 d9			call cin 
 9234 fe 71			cp 'q' 
 9236 28 07			jr z, .tce 
 9238 fe 74			cp 't' 
@@ -10304,7 +10304,7 @@
 9248 cd 27 88			call  str_at_display 
 924b cd 4d 88			call update_display 
 924e			 
-924e cd 04 d9			call cin 
+924e cd 88 d9			call cin 
 9251 fe 71			cp 'q' 
 9253 28 ea			jr z, .tce 
 9255 fe 74			cp 't' 
@@ -10369,7 +10369,7 @@
 92b8 cd 54 87			call delay1s 
 92bb cd 54 87			call delay1s 
 92be			 
-92be cd 04 d9			call cin 
+92be cd 88 d9			call cin 
 92c1 fe 00			cp 0 
 92c3 28 bf			jr z, .tt1 
 92c5 cd ea 90			call tape_ready_stop 
@@ -10964,6 +10964,8 @@
 931d			;	dw game3sc 
 931d			;	dw game3vsi 
 931d			;	dw game3vs 
+931d			       dw maze 
+931d			       dw fibo 
 931d			       dw odlifea 
 931d			       dw odlifeb 
 931d			       dw odlifec 
@@ -11731,7 +11733,7 @@
 94aa 11 ee 99		        ld de, endprg 
 94ad cd 27 88			call str_at_display 
 94b0 cd 4d 88			call update_display 
-94b3 cd fe d8			call cin_wait 
+94b3 cd 82 d9			call cin_wait 
 94b6			 
 94b6 c3 08 94			jp .bps1 
 94b9			 
@@ -12046,7 +12048,7 @@
 9665			 
 9665 f3				di 
 9666 31 00 f0			ld sp, tos 
-9669 cd 28 d8			call init_nmi 
+9669 cd ac d8			call init_nmi 
 966c			;	ei 
 966c			 
 966c				; init spinner 
@@ -12086,7 +12088,7 @@
 9693			 
 9693				; detect if any keys are held down to enable breakpoints at start up 
 9693			 
-9693 cd 04 d9			call cin  
+9693 cd 88 d9			call cin  
 9696 fe 00			cp 0 
 9698 28 03			jr z, .nokeys 
 969a			 
@@ -12168,7 +12170,7 @@
 96a9						if STORAGE_SE 
 96a9							call forth_autoload 
 96a9						endif 
-96a9 cd 78 d7					call forth_startup 
+96a9 cd fc d7					call forth_startup 
 96ac					endif 
 96ac			 
 96ac					if STARTUP_V2 
@@ -12201,7 +12203,7 @@
 96b4				;ld hl, heap_size 
 96b4				;ld de, topusermem 
 96b4				;ld de, heap_start 
-96b4 ed 5b 1d d9			ld de, (free_list )      
+96b4 ed 5b a1 d9			ld de, (free_list )      
 96b8 21 76 e2				ld hl, heap_end 
 96bb ed 52			sbc hl, de 
 96bd				;push hl 
@@ -12932,7 +12934,7 @@
 99f6 11 ee 99		        ld de, endprg 
 99f9 cd 27 88			call str_at_display 
 99fc cd 4d 88			call update_display 
-99ff cd fe d8			call cin_wait 
+99ff cd 82 d9			call cin_wait 
 9a02 c1				pop bc 
 9a03 f1				pop af 
 9a04 d1				pop de 
@@ -13050,7 +13052,7 @@
 9a07			 
 9a07			macro_forth_dsp_next: 
 9a07				if DEBUG_FORTH_STACK_GUARD 
-9a07 cd 43 d5				call check_stacks 
+9a07 cd c7 d5				call check_stacks 
 9a0a				endif 
 9a0a e5				push hl 
 9a0b d5				push de 
@@ -13068,7 +13070,7 @@
 9a19 d1				pop de 
 9a1a e1				pop hl 
 9a1b				if DEBUG_FORTH_STACK_GUARD 
-9a1b cd 43 d5				call check_stacks 
+9a1b cd c7 d5				call check_stacks 
 9a1e				endif 
 9a1e c9				ret 
 9a1f			 
@@ -13081,7 +13083,7 @@
 9a1f			 
 9a1f			macro_forth_rsp_next: 
 9a1f				if DEBUG_FORTH_STACK_GUARD 
-9a1f cd 43 d5				call check_stacks 
+9a1f cd c7 d5				call check_stacks 
 9a22				endif 
 9a22 e5				push hl 
 9a23 d5				push de 
@@ -13096,7 +13098,7 @@
 9a30 d1				pop de 
 9a31 e1				pop hl 
 9a32				if DEBUG_FORTH_STACK_GUARD 
-9a32 cd 43 d5				call check_stacks 
+9a32 cd c7 d5				call check_stacks 
 9a35				endif 
 9a35 c9				ret 
 9a36			 
@@ -13139,14 +13141,14 @@
 9a3d			macro_forth_rsp_pop: 
 9a3d				if DEBUG_FORTH_STACK_GUARD 
 9a3d			;		DMARK "RPP" 
-9a3d cd 43 d5				call check_stacks 
+9a3d cd c7 d5				call check_stacks 
 9a40					FORTH_CHK_RSP_UNDER 
 9a40 e5				push hl 
 9a41 d5				push de 
 9a42 2a cc e9			ld hl,(cli_ret_sp) 
 9a45 11 86 e9			ld de, cli_ret_stack 
 9a48 cd d7 8a			call cmp16 
-9a4b da 64 d6			jp c, fault_rsp_under 
+9a4b da e8 d6			jp c, fault_rsp_under 
 9a4e d1				pop de 
 9a4f e1				pop hl 
 9a50				endm 
@@ -13183,14 +13185,14 @@
 9a59				; do stack underflow checks 
 9a59 e1				pop hl 
 9a5a				if DEBUG_FORTH_STACK_GUARD 
-9a5a cd 43 d5				call check_stacks 
+9a5a cd c7 d5				call check_stacks 
 9a5d					FORTH_CHK_RSP_UNDER 
 9a5d e5				push hl 
 9a5e d5				push de 
 9a5f 2a cc e9			ld hl,(cli_ret_sp) 
 9a62 11 86 e9			ld de, cli_ret_stack 
 9a65 cd d7 8a			call cmp16 
-9a68 da 64 d6			jp c, fault_rsp_under 
+9a68 da e8 d6			jp c, fault_rsp_under 
 9a6b d1				pop de 
 9a6c e1				pop hl 
 9a6d				endm 
@@ -14093,7 +14095,7 @@
 9c08			 
 9c08			macro_forth_loop_next: 
 9c08				if DEBUG_FORTH_STACK_GUARD 
-9c08 cd 43 d5				call check_stacks 
+9c08 cd c7 d5				call check_stacks 
 9c0b				endif 
 9c0b e5				push hl 
 9c0c d5				push de 
@@ -14147,7 +14149,7 @@
 9c27 d1				pop de    ; been reversed so save a swap on restore 
 9c28 e1				pop hl 
 9c29				if DEBUG_FORTH_STACK_GUARD 
-9c29 cd 43 d5				call check_stacks 
+9c29 cd c7 d5				call check_stacks 
 9c2c				endif 
 9c2c c9				ret 
 9c2d			 
@@ -14204,14 +14206,14 @@
 9c45				endif  
 9c45			endm  
 # End of macro DMARK
-9c45 cd 43 d5				call check_stacks 
+9c45 cd c7 d5				call check_stacks 
 9c48					FORTH_CHK_LOOP_UNDER 
 9c48 e5				push hl 
 9c49 d5				push de 
 9c4a 2a ca e9			ld hl,(cli_loop_sp) 
 9c4d 11 04 e9			ld de, cli_loop_stack 
 9c50 cd d7 8a			call cmp16 
-9c53 da 6a d6			jp c, fault_loop_under 
+9c53 da ee d6			jp c, fault_loop_under 
 9c56 d1				pop de 
 9c57 e1				pop hl 
 9c58				endm 
@@ -14225,14 +14227,14 @@
 9c61				; TODO do stack underflow checks 
 9c61 e1				pop hl 
 9c62				if DEBUG_FORTH_STACK_GUARD 
-9c62 cd 43 d5				call check_stacks 
+9c62 cd c7 d5				call check_stacks 
 9c65					FORTH_CHK_LOOP_UNDER 
 9c65 e5				push hl 
 9c66 d5				push de 
 9c67 2a ca e9			ld hl,(cli_loop_sp) 
 9c6a 11 04 e9			ld de, cli_loop_stack 
 9c6d cd d7 8a			call cmp16 
-9c70 da 6a d6			jp c, fault_loop_under 
+9c70 da ee d6			jp c, fault_loop_under 
 9c73 d1				pop de 
 9c74 e1				pop hl 
 9c75				endm 
@@ -14247,14 +14249,14 @@
 9c77				; release malloc data 
 9c77			 
 9c77				if DEBUG_FORTH_STACK_GUARD 
-9c77 cd 43 d5				call check_stacks 
+9c77 cd c7 d5				call check_stacks 
 9c7a					FORTH_CHK_DSP_UNDER 
 9c7a e5				push hl 
 9c7b d5				push de 
 9c7c 2a c8 e9			ld hl,(cli_data_sp) 
 9c7f 11 02 e8			ld de, cli_data_stack 
 9c82 cd d7 8a			call cmp16 
-9c85 da 5e d6			jp c, fault_dsp_under 
+9c85 da e2 d6			jp c, fault_dsp_under 
 9c88 d1				pop de 
 9c89 e1				pop hl 
 9c8a				endm 
@@ -14383,14 +14385,14 @@
 9cb7 22 c8 e9			ld (cli_data_sp), hl 
 9cba			 
 9cba				if DEBUG_FORTH_STACK_GUARD 
-9cba cd 43 d5				call check_stacks 
+9cba cd c7 d5				call check_stacks 
 9cbd					FORTH_CHK_DSP_UNDER 
 9cbd e5				push hl 
 9cbe d5				push de 
 9cbf 2a c8 e9			ld hl,(cli_data_sp) 
 9cc2 11 02 e8			ld de, cli_data_stack 
 9cc5 cd d7 8a			call cmp16 
-9cc8 da 5e d6			jp c, fault_dsp_under 
+9cc8 da e2 d6			jp c, fault_dsp_under 
 9ccb d1				pop de 
 9ccc e1				pop hl 
 9ccd				endm 
@@ -14551,7 +14553,7 @@
 9d2c			forth_warmstart: 
 9d2c				; setup stack over/under flow checks 
 9d2c				if DEBUG_FORTH_STACK_GUARD 
-9d2c cd 29 d5				call chk_stk_init 
+9d2c cd ad d5				call chk_stk_init 
 9d2f				endif 
 9d2f			 
 9d2f				; init stack pointers  - * these stacks go upwards *  
@@ -14617,7 +14619,7 @@
 9d68			 
 9d68				; set start of word list in start of ram - for use when creating user words 
 9d68			 
-9d68 21 13 d9			ld hl, baseram 
+9d68 21 97 d9			ld hl, baseram 
 9d6b 22 98 e5			ld (os_last_new_uword), hl 
 9d6e cd 13 9d			call user_word_eol 
 9d71				 
@@ -15096,7 +15098,7 @@
 9e1a			;       while at start of word: 
 9e1a			; get start of dict (in user area first) 
 9e1a			 
-9e1a 21 13 d9		ld hl, baseram 
+9e1a 21 97 d9		ld hl, baseram 
 9e1d			;ld hl, sysdict 
 9e1d 22 1c ea		ld (cli_nextword),hl                            ; here do we need to do this? 
 9e20			;           match word at pc 
@@ -15827,7 +15829,7 @@
 9eca				endm 
 # End of macro CWHEAD
 9eca			; | NMICLR ( -- ) Clears the use of the NMI switch | DONE 
-9eca cd 2e d8			call clear_nmi 
+9eca cd b2 d8			call clear_nmi 
 9ecd			 
 9ecd				NEXTW 
 9ecd cd 68 ee			call parse_vector 
@@ -15850,7 +15852,7 @@
 9edb					call  heap_init 
 9edb				endif 
 9edb				; reset uword pointers 
-9edb 21 13 d9			ld hl, baseram 
+9edb 21 97 d9			ld hl, baseram 
 9ede 22 98 e5			ld (os_last_new_uword), hl 
 9ee1 cd 13 9d			call user_word_eol 
 9ee4				; clear stack 
@@ -15915,8 +15917,8 @@
 9f04				endm  
 # End of macro CALLMONITOR
 9f04				endif 
-9f04 2a 1d d9			ld hl, (free_list )      
-9f07 11 22 d9			ld de, heap_start 
+9f04 2a a1 d9			ld hl, (free_list )      
+9f07 11 a6 d9			ld de, heap_start 
 9f0a			 
 9f0a ed 52			sbc hl, de  
 9f0c			 
@@ -15932,7 +15934,7 @@
 # End of macro FORTH_PUSH_VALUEHL
 9f0c			 
 9f0c			 
-9f0c ed 5b 1d d9		ld de, (free_list )      
+9f0c ed 5b a1 d9		ld de, (free_list )      
 9f10 21 76 e2			ld hl, heap_end 
 9f13			 
 9f13 ed 52			sbc hl, de 
@@ -19338,7 +19340,7 @@ a4c8				endif
 a4c8				endm  
 # End of macro CALLMONITOR
 a4c8			endif 
-a4c8 21 13 d9			ld hl, baseram 
+a4c8 21 97 d9			ld hl, baseram 
 a4cb				;ld hl, baseusermem 
 a4cb 01 00 00			ld bc, 0    ; start a counter 
 a4ce			 
@@ -20094,7 +20096,7 @@ a5f8			;		push hl
 a5f8			;		ex de, hl    ; put into DE 
 a5f8			 
 a5f8			 
-a5f8 21 13 d9			ld hl, baseram 
+a5f8 21 97 d9			ld hl, baseram 
 a5fb				;ld hl, baseusermem 
 a5fb			 
 a5fb e5			push hl   ; sacreifical push 
@@ -20509,7 +20511,7 @@ a695			;		push hl
 a695			;		ex de, hl    ; put into DE 
 a695			 
 a695			 
-a695 21 13 d9			ld hl, baseram 
+a695 21 97 d9			ld hl, baseram 
 a698				;ld hl, baseusermem 
 a698			 
 a698 e5			push hl   ; sacreifical push 
@@ -21393,7 +21395,7 @@ a7d4 c1					pop bc
 a7d5			;		ex de, hl    ; put into DE 
 a7d5			 
 a7d5			 
-a7d5 21 13 d9				ld hl, baseram 
+a7d5 21 97 d9				ld hl, baseram 
 a7d8					;ld hl, baseusermem 
 a7d8			 
 a7d8				; skip dict stub 
@@ -34395,7 +34397,7 @@ bd0c				endm
 # End of macro CALLMONITOR
 bd0c					endif 
 bd0c			; TODO currently waits 
-bd0c cd 04 d9				call cinndb 
+bd0c cd 88 d9				call cinndb 
 bd0f					;call cin_wait 
 bd0f 6f					ld l, a 
 bd10 26 00				ld h, 0 
@@ -34467,7 +34469,7 @@ bd30				endm
 # End of macro CALLMONITOR
 bd30					endif 
 bd30			; TODO currently waits 
-bd30 cd 04 d9				call cin 
+bd30 cd 88 d9				call cin 
 bd33					;call cin_wait 
 bd33 6f					ld l, a 
 bd34 26 00				ld h, 0 
@@ -34535,7 +34537,7 @@ bd54				endif
 bd54				endm  
 # End of macro CALLMONITOR
 bd54					endif 
-bd54 cd fe d8				call cin_wait 
+bd54 cd 82 d9				call cin_wait 
 bd57 6f					ld l, a 
 bd58 26 00				ld h, 0 
 bd5a					;call forth_push_numhl 
@@ -35439,9 +35441,9 @@ bf40 61 ea		dw store_tmpid
 bf42 58 ea		dw store_tmppageid 
 bf44 85 8e		dw malloc 
 bf46 4f 8f		dw free 
-bf48 04 d9		dw cin 
+bf48 88 d9		dw cin 
 bf4a			; 70 
-bf4a fe d8		dw cin_wait 
+bf4a 82 d9		dw cin_wait 
 bf4c 75 9a		dw forth_push_numhl 
 bf4e d1 9a		dw forth_push_str 
 bf50 68 ee		dw parse_vector 
@@ -37314,7 +37316,7 @@ c270
 c270 cd 27 88			call str_at_display 
 c273 cd 4d 88			call update_display 
 c276				;call break_point_state 
-c276 cd fe d8			call cin_wait 
+c276 cd 82 d9			call cin_wait 
 c279			 
 c279			;	ld a, ' ' 
 c279			;	ld (os_view_disable), a 
@@ -37839,1052 +37841,1056 @@ d1b1
 d1b1 .. 00		odlifez:      db ": odl cls linit repeat scroll lrow #1 pause lnc #0 = until ;",0 
 d1ee			 
 d1ee			 
-d1ee			 
-d1ee			 
-d1ee			; minesweeper/battleship finding game 
-d1ee			; draws a game board of random ship/mine positions 
-d1ee			; user enters coords to see if it hits on 
-d1ee			; game ends when all are hit 
-d1ee			; when hit or miss says how many may be in the area 
-d1ee			 
-d1ee			; setup the game board and then hide it 
-d1ee			;game2b:          db ": mbsetup $02 fb cls $04 $01 do i v2! $10 $01 do i v2@ at rnd8 $30 < if A . then loop loop $05 pause $01 fb ;",0 
-d1ee			;game2bf:         db ": mbsetupf cls $04 $01 do i v2! $10 $01 do i v2@ at \"+\" . loop loop nop ;",0 
-d1ee			;; prompt for where to target 
-d1ee			;game2mba:        db ": mbp $12 $04 at Turns .> v3@ . $12 $03 at Score .> v0@ . $12 $01 at Enter-X-__ .- $1a $01 at accept $12 $02 at Enter-Y-__ .- $1a $02 at accept nop ;", 0  
-d1ee			;game2mbas:        db ": mbsv str2num v2! str2num v1! nop ;", 0  
-d1ee			;; TODO see if the entered coords hits or misses pushes char hit of miss 
-d1ee			;game2mbht:      db ": mbckht nop ;",0 
-d1ee			;game2mbms:      db ": mbcms nop ;",0 
-d1ee			; TODO how many might be near by 
-d1ee			;game2mb:          db ": mb $00 v0! $00 v3! mbsetup mbsetupf repeat mbp mbsv $02 fb mbckht mbcms v1@ v2@ at@ $01 fb v1@ v2@ at emit $01 until nop ;",0 
-d1ee			 
-d1ee			; Game 3 
-d1ee			 
-d1ee			; Vert scroller ski game - avoid the trees! 
-d1ee			 
-d1ee			; v0 score (ie turns) 
-d1ee			; v1 player pos 
-d1ee			; v2 left wall 
-d1ee			; v3 right wall 
-d1ee			 
-d1ee			; Draw side walls randomly 
-d1ee			 
-d1ee			;game3w:   db ": vsw v2@ $04 at \"|\" . v3@ $04 at \"|\" . nop ;", 0 
-d1ee			 
-d1ee			; Draw player 
-d1ee			;game3p:   db ": vsp v1@ $01 at \"V\" . nop ; ", 0 
-d1ee			 
-d1ee			; TODO Get Key 
-d1ee			 
-d1ee			; TODO Move left right 
-d1ee			 
-d1ee			; scroll and move walls a bit 
-d1ee			 
-d1ee			;game3sc:  db ": vsscl v2@ $01 + v2! v3@ $01 - v3! scroll nop ;", 0 
-d1ee			 
-d1ee			; main game loop 
-d1ee			 
-d1ee			;game3vsi:    db ": vsi $00 v0! $01 v2! $12 v3! $06 v1! nop ;",0 
-d1ee			;game3vs:    db ": vs vsi repeat vsw vsp vsscl $05 pause scroll $01 until nop ;",0 
-d1ee			 
-d1ee			; key board defs 
-d1ee			 
-d1ee .. 00		keyup:       db ": keyup $05 ;",0 
-d1fc .. 00		keydown:       db ": keydown $0a ;",0 
-d20c .. 00		keyleft:       db ": keyleft $0b ;",0 
-d21c .. 00		keyright:       db ": keyright $0c ;",0 
-d22d .. 00		keyf1:       db ": keyf1 $10 ;",0 
-d23b .. 00		keyf2:       db ": keyf2 $11 ;",0 
-d249 .. 00		keyf3:       db ": keyf3 $12 ;",0 
-d257 .. 00		keyf4:       db ": keyf4 $13 ;",0 
-d265 .. 00		keyf5:       db ": keyf5 $14 ;",0 
-d273 .. 00		keyf6:       db ": keyf6 $15 ;",0 
-d281 .. 00		keyf7:       db ": keyf7 $16 ;",0 
-d28f .. 00		keyf8:       db ": keyf8 $17 ;",0 
-d29d .. 00		keyf9:       db ": keyf9 $18 ;",0 
-d2ab .. 00		keyf10:       db ": keyf10 $19 ;",0 
-d2ba .. 00		keyf11:       db ": keyf11 $1a ;",0 
-d2c9 .. 00		keyf12:       db ": keyf12 $1b ;",0 
-d2d8			 
-d2d8 .. 00		keytab:       db ": keytab $09 ;",0 
-d2e7 .. 00		keycr:       db ": keycr $0d ;",0 
-d2f5 .. 00		keyhome:       db ": keyhome $0e ;",0 
-d305 .. 00		keyend:       db ": keyend $0f ;",0 
-d314 .. 00		keybs:       db ": keybs $08 ;",0 
-d322			 
-d322			; Test tape support 
-d322			 
-d322			 
-d322			   
-d322 .. 00		tape1: db ": setto ( gap low high --- ) v0! v1! v2! ; ", 0 
-d34e .. 00		tape2a: db ": tosc #0 do #170 spio loop ; ",0  
-d36d			;tape2a: db ": tosc #0 do #0 spio #170 spio loop ; ",0  
-d36d			;tape2a: db ": tosc #0 do #0 spio #255 spio loop ; ",0  
-d36d			;tape2a: db ": tosc #0 do spicel spiceh nop loop ; ",0  
-d36d			;tape2a: db ": tosc #0 do spicel nop spiceh nop loop ; ",0  
-d36d			;tape2: db ": th spiceh v0@ pause spicel tg ; ",0 
-d36d			;tape3: db ": tl spiceh v1@ pause spicel tg ; ",0 
-d36d .. 00		tape2: db ": th v0@ tosc tg ; ",0 
-d381 .. 00		tape3: db ": tl v1@ tosc tg ; ",0 
-d395 .. 00		tape4: db ": tg #0 spio v2@ #0 do nop loop ; ",0 
-d3b8			;tape4: db ": tg spicel v2@ #0 do nop loop ; ",0 
-d3b8 .. 00		tape5: db ": tohead tg tg tg th tl th tl th tl tg tg tg ; ",0 
-d3e8 .. 00		tape6: db ": toinit  tohead ; ",0 
-d3fc .. 00		tape7a: db ": thc dup if th then ; ", 0 
-d414 .. 00		tape7b: db ": tlc not if tl then ; ", 0 
-d42c			; TODO bit checksum 
-d42c			; TODO To test. Round the wrong way. Change mask and shift or add RROT etc  
-d42c .. 00		tape7: db ": tob ( byte --- ) #8 #1 do dup #128 and thc tlc lshift loop drop ; ",0 
-d471			;tape7: db ": tob ( byte --- ) #8 #1 do dup #1 and thc tlc rshift loop drop ; ",0 
-d471			 
-d471 .. 00		tape8: db ": to ( str --- ) cls tohead ptr count #0 do dup i + @ dup emit tob tg tg tg tg loop ; ",0 
-d4c8			 
-d4c8			; Extra utils 
-d4c8			 
-d4c8			 
-d4c8 .. 00		bet1: db ": between? ( fr to x -- b ) dup rot < rot rot < = ; ", 0 
-d4fd .. 00		bet2: db ": between ( f t -- x .. ) swap do i loop ; ", 0 
-d529			 
-d529			 
-d529			 
-d529			; eof 
+d1ee			; A fibonaci sequece in forth 
+d1ee .. 00		fibo:         db ": fibo #1 #2 #20 #0 do dup rot + dup .> bl .> loop ;",0 
+d223			 
+d223			; Maze demo. Use #0/#1 scratch locations to change the display characters 
+d223 .. 00		maze:        db ": maze #20 #0 do #38 #0 do #0 #2 rnd scratch @ i #4 at emit loop scroll loop ;",0  
+d272			 
+d272			; minesweeper/battleship finding game 
+d272			; draws a game board of random ship/mine positions 
+d272			; user enters coords to see if it hits on 
+d272			; game ends when all are hit 
+d272			; when hit or miss says how many may be in the area 
+d272			 
+d272			; setup the game board and then hide it 
+d272			;game2b:          db ": mbsetup $02 fb cls $04 $01 do i v2! $10 $01 do i v2@ at rnd8 $30 < if A . then loop loop $05 pause $01 fb ;",0 
+d272			;game2bf:         db ": mbsetupf cls $04 $01 do i v2! $10 $01 do i v2@ at \"+\" . loop loop nop ;",0 
+d272			;; prompt for where to target 
+d272			;game2mba:        db ": mbp $12 $04 at Turns .> v3@ . $12 $03 at Score .> v0@ . $12 $01 at Enter-X-__ .- $1a $01 at accept $12 $02 at Enter-Y-__ .- $1a $02 at accept nop ;", 0  
+d272			;game2mbas:        db ": mbsv str2num v2! str2num v1! nop ;", 0  
+d272			;; TODO see if the entered coords hits or misses pushes char hit of miss 
+d272			;game2mbht:      db ": mbckht nop ;",0 
+d272			;game2mbms:      db ": mbcms nop ;",0 
+d272			; TODO how many might be near by 
+d272			;game2mb:          db ": mb $00 v0! $00 v3! mbsetup mbsetupf repeat mbp mbsv $02 fb mbckht mbcms v1@ v2@ at@ $01 fb v1@ v2@ at emit $01 until nop ;",0 
+d272			 
+d272			; Game 3 
+d272			 
+d272			; Vert scroller ski game - avoid the trees! 
+d272			 
+d272			; v0 score (ie turns) 
+d272			; v1 player pos 
+d272			; v2 left wall 
+d272			; v3 right wall 
+d272			 
+d272			; Draw side walls randomly 
+d272			 
+d272			;game3w:   db ": vsw v2@ $04 at \"|\" . v3@ $04 at \"|\" . nop ;", 0 
+d272			 
+d272			; Draw player 
+d272			;game3p:   db ": vsp v1@ $01 at \"V\" . nop ; ", 0 
+d272			 
+d272			; TODO Get Key 
+d272			 
+d272			; TODO Move left right 
+d272			 
+d272			; scroll and move walls a bit 
+d272			 
+d272			;game3sc:  db ": vsscl v2@ $01 + v2! v3@ $01 - v3! scroll nop ;", 0 
+d272			 
+d272			; main game loop 
+d272			 
+d272			;game3vsi:    db ": vsi $00 v0! $01 v2! $12 v3! $06 v1! nop ;",0 
+d272			;game3vs:    db ": vs vsi repeat vsw vsp vsscl $05 pause scroll $01 until nop ;",0 
+d272			 
+d272			; key board defs 
+d272			 
+d272 .. 00		keyup:       db ": keyup $05 ;",0 
+d280 .. 00		keydown:       db ": keydown $0a ;",0 
+d290 .. 00		keyleft:       db ": keyleft $0b ;",0 
+d2a0 .. 00		keyright:       db ": keyright $0c ;",0 
+d2b1 .. 00		keyf1:       db ": keyf1 $10 ;",0 
+d2bf .. 00		keyf2:       db ": keyf2 $11 ;",0 
+d2cd .. 00		keyf3:       db ": keyf3 $12 ;",0 
+d2db .. 00		keyf4:       db ": keyf4 $13 ;",0 
+d2e9 .. 00		keyf5:       db ": keyf5 $14 ;",0 
+d2f7 .. 00		keyf6:       db ": keyf6 $15 ;",0 
+d305 .. 00		keyf7:       db ": keyf7 $16 ;",0 
+d313 .. 00		keyf8:       db ": keyf8 $17 ;",0 
+d321 .. 00		keyf9:       db ": keyf9 $18 ;",0 
+d32f .. 00		keyf10:       db ": keyf10 $19 ;",0 
+d33e .. 00		keyf11:       db ": keyf11 $1a ;",0 
+d34d .. 00		keyf12:       db ": keyf12 $1b ;",0 
+d35c			 
+d35c .. 00		keytab:       db ": keytab $09 ;",0 
+d36b .. 00		keycr:       db ": keycr $0d ;",0 
+d379 .. 00		keyhome:       db ": keyhome $0e ;",0 
+d389 .. 00		keyend:       db ": keyend $0f ;",0 
+d398 .. 00		keybs:       db ": keybs $08 ;",0 
+d3a6			 
+d3a6			; Test tape support 
+d3a6			 
+d3a6			 
+d3a6			   
+d3a6 .. 00		tape1: db ": setto ( gap low high --- ) v0! v1! v2! ; ", 0 
+d3d2 .. 00		tape2a: db ": tosc #0 do #170 spio loop ; ",0  
+d3f1			;tape2a: db ": tosc #0 do #0 spio #170 spio loop ; ",0  
+d3f1			;tape2a: db ": tosc #0 do #0 spio #255 spio loop ; ",0  
+d3f1			;tape2a: db ": tosc #0 do spicel spiceh nop loop ; ",0  
+d3f1			;tape2a: db ": tosc #0 do spicel nop spiceh nop loop ; ",0  
+d3f1			;tape2: db ": th spiceh v0@ pause spicel tg ; ",0 
+d3f1			;tape3: db ": tl spiceh v1@ pause spicel tg ; ",0 
+d3f1 .. 00		tape2: db ": th v0@ tosc tg ; ",0 
+d405 .. 00		tape3: db ": tl v1@ tosc tg ; ",0 
+d419 .. 00		tape4: db ": tg #0 spio v2@ #0 do nop loop ; ",0 
+d43c			;tape4: db ": tg spicel v2@ #0 do nop loop ; ",0 
+d43c .. 00		tape5: db ": tohead tg tg tg th tl th tl th tl tg tg tg ; ",0 
+d46c .. 00		tape6: db ": toinit  tohead ; ",0 
+d480 .. 00		tape7a: db ": thc dup if th then ; ", 0 
+d498 .. 00		tape7b: db ": tlc not if tl then ; ", 0 
+d4b0			; TODO bit checksum 
+d4b0			; TODO To test. Round the wrong way. Change mask and shift or add RROT etc  
+d4b0 .. 00		tape7: db ": tob ( byte --- ) #8 #1 do dup #128 and thc tlc lshift loop drop ; ",0 
+d4f5			;tape7: db ": tob ( byte --- ) #8 #1 do dup #1 and thc tlc rshift loop drop ; ",0 
+d4f5			 
+d4f5 .. 00		tape8: db ": to ( str --- ) cls tohead ptr count #0 do dup i + @ dup emit tob tg tg tg tg loop ; ",0 
+d54c			 
+d54c			; Extra utils 
+d54c			 
+d54c			 
+d54c .. 00		bet1: db ": between? ( fr to x -- b ) dup rot < rot rot < = ; ", 0 
+d581 .. 00		bet2: db ": between ( f t -- x .. ) swap do i loop ; ", 0 
+d5ad			 
+d5ad			 
+d5ad			 
+d5ad			; eof 
 # End of file forth_autostart.asm
-d529			 
-d529			 
-d529			 
-d529			; stack over and underflow checks 
-d529			 
-d529			; init the words to detect the under/overflow 
-d529			 
-d529			chk_stk_init: 
-d529				; a vague random number to check so we dont get any "lucky" hits 
-d529 3e 2d			ld a, 45 
-d52b 6f				ld l, a 
-d52c 00				nop 
-d52d 3e 17			ld a, 23 
-d52f 67				ld h, a 
-d530			 
-d530 22 77 e2			ld (chk_word), hl     ; the word we need to check against 
-d533			 
-d533			;	ld (chk_stund), hl	; stack points.... 
-d533 22 00 ef			ld (chk_stovr), hl 
-d536 22 c6 e9			ld (chk_ret_und), hl 
-d539 22 84 e9			ld (chk_ret_ovr), hl 
-d53c 22 02 e9			ld (chk_loop_ovr), hl 
-d53f 22 00 e8			ld (chk_data_ovr), hl 
-d542 c9				ret 
-d543				 
-d543			check_stacks: 
-d543				; check all stack words for corruption 
-d543			 
-d543				; Stack checks  
-d543			 
-d543			 
-d543				; stack over 
-d543				; return under 
-d543				; return over 
-d543				; loop over 
-d543				; data over 
-d543			 
-d543			 
-d543 e5				push hl 
-d544 2a 74 ee			ld hl, (hardware_config+1) 
-d547 cb 7e			bit 7, (hl) 
-d549			 
-d549 20 02			jr nz, .dochecks 
-d54b			 
-d54b e1				pop hl 
-d54c c9				ret 
-d54d			 
-d54d			.dochecks: 
-d54d			 
-d54d d5				push de 
-d54e			 
-d54e			;	ld de,(chk_word) 
-d54e			;	ld hl, (chk_stund)	; stack points.... 
-d54e			;	if DEBUG_STK_FAULT 
-d54e			;		DMARK "FAa" 
-d54e			;		CALLMONITOR 
-d54e			;	endif 
-d54e			;	call cmp16 
-d54e			;	jp z, .chk_faulta 
-d54e			; 
-d54e			;	ld de, sfaultsu 
-d54e			;	jp .chk_fault 
-d54e			 
-d54e 2a 00 ef		.chk_faulta: ld hl, (chk_stovr) 
-d551 ed 5b 77 e2		ld de,(chk_word) 
-d555				if DEBUG_STK_FAULT 
-d555					DMARK "FAb" 
-d555					CALLMONITOR 
-d555				endif 
-d555 cd d7 8a			call cmp16 
-d558 28 06			jr z, .chk_fault1 
-d55a 11 ff d5			ld de, sfaultso 
-d55d c3 af d5			jp .chk_fault 
-d560			.chk_fault1:  
-d560 2a c6 e9			ld hl, (chk_ret_und) 
-d563 ed 5b 77 e2		ld de,(chk_word) 
-d567				if DEBUG_STK_FAULT 
-d567					DMARK "FAU" 
-d567					CALLMONITOR 
-d567				endif 
-d567 cd d7 8a			call cmp16 
-d56a ca 73 d5			jp z, .chk_fault2 
-d56d 11 0f d6			ld de, sfaultru 
-d570 c3 af d5			jp .chk_fault 
-d573			.chk_fault2:  
-d573 2a 84 e9			ld hl, (chk_ret_ovr) 
-d576 ed 5b 77 e2		ld de,(chk_word) 
-d57a				if DEBUG_STK_FAULT 
-d57a					DMARK "FA1" 
-d57a					CALLMONITOR 
-d57a				endif 
-d57a cd d7 8a			call cmp16 
-d57d ca 86 d5			jp z, .chk_fault3 
-d580 11 1d d6			ld de, sfaultro 
-d583 c3 af d5			jp .chk_fault 
-d586			.chk_fault3:  
-d586 2a 02 e9			ld hl, (chk_loop_ovr) 
-d589 ed 5b 77 e2		ld de,(chk_word) 
-d58d				if DEBUG_STK_FAULT 
-d58d					DMARK "FA2" 
-d58d					CALLMONITOR 
-d58d				endif 
-d58d cd d7 8a			call cmp16 
-d590 ca 99 d5			jp z, .chk_fault4 
-d593 11 37 d6			ld de, sfaultlo 
-d596 c3 af d5			jp .chk_fault 
-d599			.chk_fault4:  
-d599 2a 00 e8			ld hl, (chk_data_ovr) 
-d59c ed 5b 77 e2		ld de,(chk_word) 
-d5a0				if DEBUG_STK_FAULT 
-d5a0					DMARK "FA3" 
-d5a0					CALLMONITOR 
-d5a0				endif 
-d5a0 cd d7 8a			call cmp16 
-d5a3 ca ac d5			jp z, .chk_fault5 
-d5a6 11 51 d6			ld de, sfaultdo 
-d5a9 c3 af d5			jp .chk_fault 
-d5ac			 
-d5ac			 
-d5ac			.chk_fault5:  
-d5ac d1				pop de 
-d5ad e1				pop hl 
-d5ae			 
-d5ae c9				ret 
-d5af			 
-d5af cd 15 88		.chk_fault: 	call clear_display 
-d5b2 3e 28				ld a, display_row_2 
-d5b4 cd 27 88				call str_at_display 
-d5b7 11 e1 d5				   ld de, .stackfault 
-d5ba 3e 00				ld a, display_row_1 
-d5bc cd 27 88				call str_at_display 
-d5bf			if DEMARK_VERSION = 1 
-d5bf ed 5b 60 ee		ld de, (debug_mark) 
-d5c3			endif 
-d5c3			 
-d5c3			if DEMARK_VERSION = 0 
-d5c3				ld de, debug_mark 
-d5c3			endif 
-d5c3			;		    ld de, debug_mark 
-d5c3 3e 11				ld a, display_row_1+17 
-d5c5 cd 27 88				call str_at_display 
-d5c8 cd 4d 88				call update_display 
-d5cb			 
-d5cb				; prompt before entering montior for investigating issue 
-d5cb			 
-d5cb 3e 78			ld a, display_row_4 
-d5cd 11 5a 97			ld de, endprog 
-d5d0			 
-d5d0 cd 4d 88			call update_display		 
-d5d3			 
-d5d3 cd f0 99			call next_page_prompt 
-d5d6			 
-d5d6 d1				pop de 
-d5d7 e1				pop hl 
-d5d8 cd ae 97				call monitor 
-d5db cd 2c 9d				call forth_warmstart 
-d5de c3 ac 96				jp warmstart_afterauto 
-d5e1					;jp 0 
-d5e1					;halt 
-d5e1			 
-d5e1			 
-d5e1			 
-d5e1 .. 00		.stackfault: 	db "Stack fault:",0 
-d5ee			 
-d5ee .. 00		sfaultsu: 	db	"Stack under flow",0 
-d5ff .. 00		sfaultso: 	db	"Stack over flow",0 
-d60f .. 00		sfaultru:	db "RTS underflow",0 
-d61d .. 00		sfaultro:	db "RTS overflow/LS underflow", 0 
-d637 .. 00		sfaultlo:	db "LS overflow/DTS underflow", 0 
-d651 .. 00		sfaultdo:	db "DTS overflow", 0 
-d65e			 
-d65e			 
-d65e			fault_dsp_under: 
-d65e 11 70 d6			ld de, .dsp_under 
-d661 c3 28 d7			jp .show_fault 
-d664			 
-d664			fault_rsp_under: 
-d664 11 7e d6			ld de, .rsp_under 
-d667 c3 28 d7			jp .show_fault 
-d66a			fault_loop_under: 
-d66a 11 8c d6			ld de, .loop_under 
-d66d c3 28 d7			jp .show_fault 
-d670			 
-d670 .. 00		.dsp_under: db "DSP Underflow",0 
-d67e .. 00		.rsp_under: db "RSP Underflow",0 
-d68c .. 00		.loop_under: db "LOOP Underflow",0 
-d69b			 
-d69b			 
-d69b d5			type_faultn: 	push de 
-d69c e5					push hl 
-d69d cd 15 88				call clear_display 
-d6a0 11 cb d6				   ld de, .typefaultn 
-d6a3 3e 00				ld a, display_row_1 
-d6a5 cd 27 88				call str_at_display 
-d6a8			;		    ld de, debug_mark 
-d6a8			if DEMARK_VERSION = 1 
-d6a8 ed 5b 60 ee		ld de, (debug_mark) 
-d6ac			endif 
-d6ac			 
-d6ac			if DEMARK_VERSION = 0 
-d6ac				ld de, debug_mark 
-d6ac			endif 
-d6ac 3e 11				ld a, display_row_1+17 
-d6ae cd 27 88				call str_at_display 
-d6b1 cd 4d 88				call update_display 
-d6b4			 
-d6b4				; prompt before entering montior for investigating issue 
-d6b4			 
-d6b4 3e 78			ld a, display_row_4 
-d6b6 11 5a 97			ld de, endprog 
-d6b9			 
-d6b9 cd 4d 88			call update_display		 
-d6bc			 
-d6bc cd f0 99			call next_page_prompt 
-d6bf			 
-d6bf e5					push hl 
-d6c0 d5					push de 
-d6c1 cd ae 97				call monitor 
-d6c4 cd 2c 9d				call forth_warmstart 
-d6c7 c3 ac 96				jp warmstart_afterauto 
-d6ca 76					halt 
-d6cb			 
-d6cb			 
-d6cb .. 00		.typefaultn: db "NUM Type Expected TOS!",0 
+d5ad			 
+d5ad			 
+d5ad			 
+d5ad			; stack over and underflow checks 
+d5ad			 
+d5ad			; init the words to detect the under/overflow 
+d5ad			 
+d5ad			chk_stk_init: 
+d5ad				; a vague random number to check so we dont get any "lucky" hits 
+d5ad 3e 2d			ld a, 45 
+d5af 6f				ld l, a 
+d5b0 00				nop 
+d5b1 3e 17			ld a, 23 
+d5b3 67				ld h, a 
+d5b4			 
+d5b4 22 77 e2			ld (chk_word), hl     ; the word we need to check against 
+d5b7			 
+d5b7			;	ld (chk_stund), hl	; stack points.... 
+d5b7 22 00 ef			ld (chk_stovr), hl 
+d5ba 22 c6 e9			ld (chk_ret_und), hl 
+d5bd 22 84 e9			ld (chk_ret_ovr), hl 
+d5c0 22 02 e9			ld (chk_loop_ovr), hl 
+d5c3 22 00 e8			ld (chk_data_ovr), hl 
+d5c6 c9				ret 
+d5c7				 
+d5c7			check_stacks: 
+d5c7				; check all stack words for corruption 
+d5c7			 
+d5c7				; Stack checks  
+d5c7			 
+d5c7			 
+d5c7				; stack over 
+d5c7				; return under 
+d5c7				; return over 
+d5c7				; loop over 
+d5c7				; data over 
+d5c7			 
+d5c7			 
+d5c7 e5				push hl 
+d5c8 2a 74 ee			ld hl, (hardware_config+1) 
+d5cb cb 7e			bit 7, (hl) 
+d5cd			 
+d5cd 20 02			jr nz, .dochecks 
+d5cf			 
+d5cf e1				pop hl 
+d5d0 c9				ret 
+d5d1			 
+d5d1			.dochecks: 
+d5d1			 
+d5d1 d5				push de 
+d5d2			 
+d5d2			;	ld de,(chk_word) 
+d5d2			;	ld hl, (chk_stund)	; stack points.... 
+d5d2			;	if DEBUG_STK_FAULT 
+d5d2			;		DMARK "FAa" 
+d5d2			;		CALLMONITOR 
+d5d2			;	endif 
+d5d2			;	call cmp16 
+d5d2			;	jp z, .chk_faulta 
+d5d2			; 
+d5d2			;	ld de, sfaultsu 
+d5d2			;	jp .chk_fault 
+d5d2			 
+d5d2 2a 00 ef		.chk_faulta: ld hl, (chk_stovr) 
+d5d5 ed 5b 77 e2		ld de,(chk_word) 
+d5d9				if DEBUG_STK_FAULT 
+d5d9					DMARK "FAb" 
+d5d9					CALLMONITOR 
+d5d9				endif 
+d5d9 cd d7 8a			call cmp16 
+d5dc 28 06			jr z, .chk_fault1 
+d5de 11 83 d6			ld de, sfaultso 
+d5e1 c3 33 d6			jp .chk_fault 
+d5e4			.chk_fault1:  
+d5e4 2a c6 e9			ld hl, (chk_ret_und) 
+d5e7 ed 5b 77 e2		ld de,(chk_word) 
+d5eb				if DEBUG_STK_FAULT 
+d5eb					DMARK "FAU" 
+d5eb					CALLMONITOR 
+d5eb				endif 
+d5eb cd d7 8a			call cmp16 
+d5ee ca f7 d5			jp z, .chk_fault2 
+d5f1 11 93 d6			ld de, sfaultru 
+d5f4 c3 33 d6			jp .chk_fault 
+d5f7			.chk_fault2:  
+d5f7 2a 84 e9			ld hl, (chk_ret_ovr) 
+d5fa ed 5b 77 e2		ld de,(chk_word) 
+d5fe				if DEBUG_STK_FAULT 
+d5fe					DMARK "FA1" 
+d5fe					CALLMONITOR 
+d5fe				endif 
+d5fe cd d7 8a			call cmp16 
+d601 ca 0a d6			jp z, .chk_fault3 
+d604 11 a1 d6			ld de, sfaultro 
+d607 c3 33 d6			jp .chk_fault 
+d60a			.chk_fault3:  
+d60a 2a 02 e9			ld hl, (chk_loop_ovr) 
+d60d ed 5b 77 e2		ld de,(chk_word) 
+d611				if DEBUG_STK_FAULT 
+d611					DMARK "FA2" 
+d611					CALLMONITOR 
+d611				endif 
+d611 cd d7 8a			call cmp16 
+d614 ca 1d d6			jp z, .chk_fault4 
+d617 11 bb d6			ld de, sfaultlo 
+d61a c3 33 d6			jp .chk_fault 
+d61d			.chk_fault4:  
+d61d 2a 00 e8			ld hl, (chk_data_ovr) 
+d620 ed 5b 77 e2		ld de,(chk_word) 
+d624				if DEBUG_STK_FAULT 
+d624					DMARK "FA3" 
+d624					CALLMONITOR 
+d624				endif 
+d624 cd d7 8a			call cmp16 
+d627 ca 30 d6			jp z, .chk_fault5 
+d62a 11 d5 d6			ld de, sfaultdo 
+d62d c3 33 d6			jp .chk_fault 
+d630			 
+d630			 
+d630			.chk_fault5:  
+d630 d1				pop de 
+d631 e1				pop hl 
+d632			 
+d632 c9				ret 
+d633			 
+d633 cd 15 88		.chk_fault: 	call clear_display 
+d636 3e 28				ld a, display_row_2 
+d638 cd 27 88				call str_at_display 
+d63b 11 65 d6				   ld de, .stackfault 
+d63e 3e 00				ld a, display_row_1 
+d640 cd 27 88				call str_at_display 
+d643			if DEMARK_VERSION = 1 
+d643 ed 5b 60 ee		ld de, (debug_mark) 
+d647			endif 
+d647			 
+d647			if DEMARK_VERSION = 0 
+d647				ld de, debug_mark 
+d647			endif 
+d647			;		    ld de, debug_mark 
+d647 3e 11				ld a, display_row_1+17 
+d649 cd 27 88				call str_at_display 
+d64c cd 4d 88				call update_display 
+d64f			 
+d64f				; prompt before entering montior for investigating issue 
+d64f			 
+d64f 3e 78			ld a, display_row_4 
+d651 11 5a 97			ld de, endprog 
+d654			 
+d654 cd 4d 88			call update_display		 
+d657			 
+d657 cd f0 99			call next_page_prompt 
+d65a			 
+d65a d1				pop de 
+d65b e1				pop hl 
+d65c cd ae 97				call monitor 
+d65f cd 2c 9d				call forth_warmstart 
+d662 c3 ac 96				jp warmstart_afterauto 
+d665					;jp 0 
+d665					;halt 
+d665			 
+d665			 
+d665			 
+d665 .. 00		.stackfault: 	db "Stack fault:",0 
+d672			 
+d672 .. 00		sfaultsu: 	db	"Stack under flow",0 
+d683 .. 00		sfaultso: 	db	"Stack over flow",0 
+d693 .. 00		sfaultru:	db "RTS underflow",0 
+d6a1 .. 00		sfaultro:	db "RTS overflow/LS underflow", 0 
+d6bb .. 00		sfaultlo:	db "LS overflow/DTS underflow", 0 
+d6d5 .. 00		sfaultdo:	db "DTS overflow", 0 
 d6e2			 
-d6e2 d5			type_faults: 	push de 
-d6e3 e5					push hl 
-d6e4 cd 15 88				call clear_display 
-d6e7 11 11 d7				   ld de, .typefaults 
-d6ea 3e 00				ld a, display_row_1 
-d6ec cd 27 88				call str_at_display 
-d6ef			;		    ld de, debug_mark 
-d6ef			if DEMARK_VERSION = 1 
-d6ef ed 5b 60 ee		ld de, (debug_mark) 
-d6f3			endif 
-d6f3			 
-d6f3			if DEMARK_VERSION = 0 
-d6f3				ld de, debug_mark 
-d6f3			endif 
-d6f3 3e 11				ld a, display_row_1+17 
-d6f5 cd 27 88				call str_at_display 
-d6f8 cd 4d 88				call update_display 
-d6fb			 
-d6fb				; prompt before entering montior for investigating issue 
-d6fb			 
-d6fb 3e 78			ld a, display_row_4 
-d6fd 11 5a 97			ld de, endprog 
-d700			 
-d700 cd 4d 88			call update_display		 
-d703			 
-d703 cd f0 99			call next_page_prompt 
-d706			 
-d706 e1					pop hl 
-d707 d1					pop de 
-d708 cd ae 97				call monitor 
-d70b cd 2c 9d				call forth_warmstart 
-d70e c3 ac 96				jp warmstart_afterauto 
-d711			 
-d711			 
-d711 .. 00		.typefaults: db "STR Type Expected TOS!",0 
-d728			 
-d728			.show_fault: 	 
-d728 d5					push de 
-d729 cd 15 88				call clear_display 
-d72c d1					pop de 
-d72d 3e 00				ld a, display_row_1 
-d72f cd 27 88				call str_at_display 
-d732			;		    ld de, debug_mark 
-d732			if DEMARK_VERSION = 1 
-d732 ed 5b 60 ee		ld de, (debug_mark) 
-d736			endif 
-d736			 
-d736			if DEMARK_VERSION = 0 
-d736				ld de, debug_mark 
-d736			endif 
-d736 3e 11				ld a, display_row_1+17 
-d738 cd 27 88				call str_at_display 
-d73b cd 4d 88				call update_display 
-d73e			 
-d73e				; prompt before entering montior for investigating issue 
-d73e			 
-d73e 3e 78			ld a, display_row_4 
-d740 11 5a 97			ld de, endprog 
+d6e2			 
+d6e2			fault_dsp_under: 
+d6e2 11 f4 d6			ld de, .dsp_under 
+d6e5 c3 ac d7			jp .show_fault 
+d6e8			 
+d6e8			fault_rsp_under: 
+d6e8 11 02 d7			ld de, .rsp_under 
+d6eb c3 ac d7			jp .show_fault 
+d6ee			fault_loop_under: 
+d6ee 11 10 d7			ld de, .loop_under 
+d6f1 c3 ac d7			jp .show_fault 
+d6f4			 
+d6f4 .. 00		.dsp_under: db "DSP Underflow",0 
+d702 .. 00		.rsp_under: db "RSP Underflow",0 
+d710 .. 00		.loop_under: db "LOOP Underflow",0 
+d71f			 
+d71f			 
+d71f d5			type_faultn: 	push de 
+d720 e5					push hl 
+d721 cd 15 88				call clear_display 
+d724 11 4f d7				   ld de, .typefaultn 
+d727 3e 00				ld a, display_row_1 
+d729 cd 27 88				call str_at_display 
+d72c			;		    ld de, debug_mark 
+d72c			if DEMARK_VERSION = 1 
+d72c ed 5b 60 ee		ld de, (debug_mark) 
+d730			endif 
+d730			 
+d730			if DEMARK_VERSION = 0 
+d730				ld de, debug_mark 
+d730			endif 
+d730 3e 11				ld a, display_row_1+17 
+d732 cd 27 88				call str_at_display 
+d735 cd 4d 88				call update_display 
+d738			 
+d738				; prompt before entering montior for investigating issue 
+d738			 
+d738 3e 78			ld a, display_row_4 
+d73a 11 5a 97			ld de, endprog 
+d73d			 
+d73d cd 4d 88			call update_display		 
+d740			 
+d740 cd f0 99			call next_page_prompt 
 d743			 
-d743 cd 4d 88			call update_display		 
-d746			 
-d746 cd f0 99			call next_page_prompt 
-d749			 
-d749 e1					pop hl 
-d74a d1					pop de 
-d74b cd ae 97				call monitor 
-d74e			; do a dump to cli and not warmstart so we preserve all of the uwords.  
-d74e			; TODO Make optional fault restart to cli or warm boot? 
-d74e					;jp warmstart 
-d74e c3 ef 96				jp cli 
-d751 76					halt 
-d752			 
-d752			 
-d752			; handle the auto run of code from files in storage 
-d752			 
-d752			 
-d752			include "forth_startup.asm" 
-d752			; Which startup method to use? 
-d752			; 
-d752			; version 1 - allows for a single stored file to be selected to run at start up (if se storage is enabled) 
-d752			; followed by loading of a list of scripts in eeprom 
-d752			 
-d752			; version 2 - if se storage is enabled then auto load all files which begin with a '*' else use loading 
-d752			; from eeprom 
-d752			 
-d752			; Select with define in main stubs 
-d752			 
-d752			if STARTUP_V1 
-d752				include "forth_startupv1.asm" 
-d752			; Startup script loading version 1 
-d752			 
-d752			; If SE storage is available first stage is to use the selected file 
-d752			; then go through the eeprom list 
-d752			 
-d752 .. 00		sprompt1: db "Startup load...",0 
-d762 .. 00		sprompt2: db "Run? 1=No *=End #=All",0 
-d778			 
-d778			 
-d778			 
-d778			 
-d778			forth_startup: 
-d778 21 5d c3			ld hl, startcmds 
-d77b 3e 00			ld a, 0 
-d77d 32 c1 e6			ld (os_last_cmd), a    ; tmp var to skip prompts if doing all 
-d780			 
-d780 e5			.start1:	push hl 
-d781 cd 15 88			call clear_display 
-d784 11 52 d7			ld de, sprompt1 
-d787 3e 00		        ld a, display_row_1 
-d789 cd 27 88			call str_at_display 
-d78c 11 62 d7			ld de, sprompt2 
-d78f 3e 28		        ld a, display_row_2 
-d791 cd 27 88			call str_at_display 
-d794 e1				pop hl 
-d795 e5				push hl 
-d796 5e				ld e,(hl) 
-d797 23				inc hl 
-d798 56				ld d,(hl) 
-d799 3e 50		        ld a, display_row_3 
-d79b cd 27 88			call str_at_display 
-d79e cd 4d 88			call update_display 
-d7a1			 
-d7a1			 
-d7a1 3a c1 e6			ld a, (os_last_cmd) 
-d7a4 fe 00			cp 0 
-d7a6 28 05			jr z, .startprompt 
-d7a8 cd 48 87			call delay250ms 
-d7ab 18 24			jr .startdo 
-d7ad				 
-d7ad				 
-d7ad			 
-d7ad			.startprompt: 
-d7ad			 
-d7ad 3e 9f			ld a,display_row_4 + display_cols - 1 
-d7af 11 ee 99		        ld de, endprg 
-d7b2 cd 27 88			call str_at_display 
-d7b5 cd 4d 88			call update_display 
-d7b8 cd 54 87			call delay1s 
-d7bb cd fe d8			call cin_wait 
-d7be						 
-d7be fe 2a			cp '*' 
-d7c0 28 5e			jr z, .startupend1 
-d7c2 fe 23			cp '#' 
-d7c4 20 07			jr nz, .startno 
-d7c6 3e 01			ld a, 1 
-d7c8 32 c1 e6			ld (os_last_cmd),a 
-d7cb 18 04			jr .startdo 
-d7cd fe 31		.startno:	cp '1' 
-d7cf 28 3a			jr z,.startnxt  
-d7d1			 
-d7d1				; exec startup line 
-d7d1			.startdo:	 
-d7d1 e1				pop hl 
-d7d2 e5				push hl 
-d7d3				 
-d7d3 5e				ld e,(hl) 
-d7d4 23				inc hl 
-d7d5 56				ld d,(hl) 
-d7d6 eb				ex de,hl 
-d7d7			 
-d7d7 e5				push hl 
-d7d8			 
-d7d8 3e 00			ld a, 0 
-d7da				;ld a, FORTH_END_BUFFER 
-d7da cd 1c 8e			call strlent 
-d7dd 23				inc hl   ; include zero term to copy 
-d7de 06 00			ld b,0 
-d7e0 4d				ld c,l 
-d7e1 e1				pop hl 
-d7e2 11 9b e2			ld de, scratch 
-d7e5 ed b0			ldir 
-d7e7			 
-d7e7			 
-d7e7 21 9b e2			ld hl, scratch 
-d7ea cd cc 9d			call forthparse 
-d7ed cd 04 9e			call forthexec 
-d7f0 cd 26 9d			call forthexec_cleanup 
-d7f3			 
-d7f3 3e 78			ld a, display_row_4 
-d7f5 11 5a 97			ld de, endprog 
-d7f8			 
-d7f8 cd 4d 88			call update_display		 
-d7fb			 
-d7fb 3a c1 e6			ld a, (os_last_cmd) 
-d7fe fe 00			cp 0 
-d800 20 09			jr nz, .startnxt 
-d802 cd f0 99			call next_page_prompt 
-d805 cd 15 88		        call clear_display 
-d808 cd 4d 88			call update_display		 
-d80b			 
-d80b				; move onto next startup line? 
-d80b			.startnxt: 
-d80b			 
-d80b cd 48 87			call delay250ms 
-d80e e1				pop hl 
-d80f			 
-d80f 23				inc hl 
-d810 23				inc hl 
-d811			 
-d811 e5				push hl 
-d812 5e				ld e, (hl) 
-d813 23				inc hl 
-d814 56				ld d, (hl) 
-d815 e1				pop hl 
-d816				; TODO replace 0 test 
-d816			 
-d816 eb				ex de, hl 
-d817 cd e2 8a			call ishlzero 
-d81a			;	ld a,e 
-d81a			;	add d 
-d81a			;	cp 0    ; any left to do? 
-d81a eb				ex de, hl 
-d81b c2 80 d7			jp nz, .start1 
-d81e 18 01			jr .startupend 
-d820			 
-d820 e1			.startupend1: pop hl 
-d821			.startupend: 
-d821			 
-d821 cd 15 88			call clear_display 
-d824 cd 4d 88			call update_display 
-d827 c9				ret 
-d828			if STORAGE_SE 
-d828			 
-d828			sprompt3: db "Loading from start-up file?:",0 
-d828			sprompt4: db "(Y=Any key/N=No)",0 
-d828			 
-d828			 
-d828			forth_autoload: 
-d828			 
-d828				; load block 0 of store 1 
-d828				 
-d828				ld a, $fe      ; bit 0 clear 
-d828				ld (spi_device), a 
-d828			 
-d828				call storage_get_block_0 
-d828			 
-d828				ld a, (store_page+STORE_0_AUTOFILE) 
-d828			 
-d828				cp 0 
-d828				ret z     ; auto start not enabled 
-d828			 
-d828				call clear_display 
-d828			 
-d828				; set bank 
-d828			 
-d828					ld a, (store_page+STORE_0_BANKRUN) 
-d828					ld (spi_device), a 
-d828			 
-d828				; get file id to load from and get the file name to display 
-d828			 
-d828					ld a, (store_page+STORE_0_FILERUN) 
-d828			 
-d828					ld l, 0 
-d828					ld h, a 
-d828					ld de, store_page 
-d828			 
-d828					if DEBUG_FORTH_WORDS 
-d828						DMARK "ASp" 
-d828						CALLMONITOR 
-d828					endif 
-d828					call storage_read 
-d828			 
-d828					if DEBUG_FORTH_WORDS 
-d828						DMARK "ASr" 
-d828						CALLMONITOR 
-d828					endif 
-d828			 
-d828					call ishlzero 
-d828					ret z             ; file not found 
-d828			 
-d828					ld a, display_row_2 + 10 
-d828					ld de, store_page+3 
-d828					call str_at_display 
-d828				 
-d828			; 
-d828			 
-d828				ld a, display_row_1+5 
-d828				ld de, sprompt3 
-d828				call str_at_display 
-d828				ld a, display_row_3+15 
-d828				ld de, sprompt4 
-d828				call str_at_display 
-d828			 
-d828				call update_display 
-d828			 
-d828				call cin_wait 
-d828				cp 'n' 
-d828				ret z 
-d828				cp 'N' 
-d828				ret z 
-d828			 
-d828				call delay1s 
-d828			 
-d828				ld a, (store_page+2) 
-d828				ld (store_openmaxext), a    ; save count of ext 
-d828				ld a, 1  
-d828				ld (store_openext), a    ; save count of ext 
-d828			 
-d828			.autof:  
-d828				ld l , a 
-d828				 
-d828				ld a, (store_page) 
-d828				ld h, a	 
-d828				ld de, store_page 
-d828					if DEBUG_FORTH_WORDS 
-d828						DMARK "ASl" 
-d828						CALLMONITOR 
-d828					endif 
-d828					call storage_read 
-d828				call ishlzero 
-d828				ret z 
-d828			;	jr z, .autoend 
-d828			 
-d828					if DEBUG_FORTH_WORDS 
-d828						DMARK "ASc" 
-d828						CALLMONITOR 
-d828					endif 
-d828				ld de, store_page+2 
-d828				ld a, display_row_4 
-d828				call str_at_display 
-d828			 
-d828				call update_display 
-d828				call delay250ms 
-d828			 
-d828			 
-d828			 
-d828				ld hl, store_page+2 
-d828				call forthparse 
-d828				call forthexec 
-d828				call forthexec_cleanup 
-d828			 
-d828				 
-d828				ld a, (store_openext) 
-d828				inc a 
-d828				ld (store_openext), a    ; save count of ext 
-d828			 
-d828				jr .autof 
-d828			;.autofdone: 
-d828			; 
-d828			;		if DEBUG_FORTH_WORDS 
-d828			;			DMARK "ASx" 
-d828			;			CALLMONITOR 
-d828			;		endif 
-d828			;;	call clear_display 
-d828			;	ret 
-d828			 
-d828			 
-d828			 
-d828			endif 
-# End of file forth_startupv1.asm
-d828			endif 
-d828			if STARTUP_V2 
-d828				include "forth_startupv2.asm" 
-d828			endif 
-d828			 
-# End of file forth_startup.asm
-d828			 
-d828			; eof 
-# End of file forth_kernel.asm
-d828			;include "nascombasic.asm" 
-d828			;include "basicZ80.asm" 
-d828			 
-d828			 
-d828			 
-d828			; find out where the code ends if loaded into RAM (for SC114) 
-d828			;endofcode:  
-d828			;	nop 
-d828			 
-d828			 
-d828			; jump to nmi vector 
-d828			 
-d828			init_nmi: 
-d828			 
-d828 3e c9			ld a, $c9   ; RET 
-d82a 32 6e ee			ld (nmi_vector), a 
-d82d			if BASE_KEV 
-d82d				ld a, $c3   ; jp 
-d82d				ld (nmi_vector), a 
-d82d				ld hl, led_on 
-d82d				ld (nmi_vector+1), hl 
-d82d			endif 
-d82d c9				ret 
-d82e			 
-d82e			; Clear the hardware flag for nmi use 
-d82e			 
-d82e			clear_nmi: 
-d82e f5				push af 
-d82f 3a 72 ee		        ld a, (hardware_word+1) 
-d832 cb bf			res 7,a 
-d834 32 72 ee		        ld (hardware_word+1),a 
-d837 f1				pop af 
-d838 c9				ret 
-d839			 
-d839			nmi: 
-d839 e5				push hl 
-d83a d5				push de 
-d83b c5				push bc 
-d83c f5				push af 
-d83d			 
-d83d				; check to see if already nmi has been set 
-d83d			 
-d83d 3a 72 ee		        ld a, (hardware_word+1) 
-d840			 
-d840 cb 7f			bit 7, a 
-d842 20 08			jr nz, .rest     ; yes so skip any vector calls	 
-d844				 
-d844			 
-d844				; set the hardware flag for nmi use 
-d844 cb ff			set 7,a 
-d846 32 72 ee		        ld (hardware_word+1),a 
-d849			 
-d849				; call user function 
-d849 cd 6e ee			call nmi_vector 
-d84c			 
-d84c f5			.rest:	push af 
-d84d c5				push bc 
-d84e d5				push de 
-d84f e5				push hl 
-d850 ed 45			retn 
-d852			 
-d852			 
-d852			; eof 
-d852			 
-# End of file main.asm
-d852			;include "firmware_lcd_4x40.asm" 
-d852			;;include "firmware_lcd_4x20.asm" 
-d852			include "firmware_serial_display.asm" 
-d852			 
-d852			; Serial display interface for SC114 
-d852			 
-d852			 
-d852			display_row_1: equ 0 
-d852			display_row_2: equ display_row_1+display_cols 
-d852			display_row_3: equ display_row_2 + display_cols 
-d852			display_row_4: equ display_row_3 + display_cols 
-d852			 
-d852			kLCDWidth:  EQU display_cols             ;Width in characters 
-d852			kLCD_Line1: EQU 0x00  
-d852			kLCD_Line2: EQU kLCD_Line1+kLCDWidth 
-d852			; E1 
-d852			kLCD_Line3: EQU kLCD_Line2+kLCDWidth 
-d852			kLCD_Line4: EQU kLCD_Line3+kLCDWidth  
-d852			 
-d852			lcd_init: 
-d852				; no init as handled by the SCM bios 
-d852 c9				ret 
-d853			 
-d853			 
-d853			; low level functions for direct screen writes 
-d853			 
-d853			; output char at pos? 
-d853			fLCD_Str: 
-d853			        ;out (SC114_SIO_1_OUT),a 
-d853 c5				push bc 
-d854 0e 02			ld c, $02 
-d856 f7				rst $30 
-d857 c1				pop bc 
-d858 c9				ret 
-d859			 
-d859			; position the cursor on the screen using A as realtive point in screen buffer (i.e. A=(x+(width/y))) 
-d859			fLCD_Pos: 
-d859				; use ASCII escape to position 
-d859			        ;out (SC114_SIO_1_OUT),a 
-d859 c5				push bc 
-d85a 0e 02			ld c, $02 
-d85c f7				rst $30 
-d85d c1				pop bc 
-d85e			 
-d85e c9				ret 
-d85f			 
-d85f			; output char at pos 
-d85f			fLCD_Data: 
-d85f			      ;  out (SC114_SIO_1_OUT),a 
-d85f c5				push bc 
-d860 0e 02			ld c, $02 
-d862 f7				rst $30 
-d863 c1				pop bc 
-d864			 
-d864 c9				ret 
-d865			 
-d865			; ascii cls  
-d865			 
-d865 1b 5b 48 00	.cls:   db 27, '[', 'H', 0 
-d869			 
-d869			; write the frame buffer given in hl to hardware  
-d869			write_display: 
-d869			 
-d869			API: equ 0 
-d869			 
-d869			if API 
-d869				push bc 
-d869				ld b, 4 
-d869			 
-d869			        ld (display_write_tmp), hl 	  
-d869			 
-d869				; clear and home cursor 
-d869			 
-d869				ld c, 6 
-d869				ld de, .cls 
-d869				rst $30 
-d869			 
-d869			 
-d869			.writeln: 
-d869			 
-d869				ld de, (display_write_tmp) 
-d869				ld c, 6 
-d869				rst $30 
-d869				ld c, 7 
-d869				rst $30 
-d869			 
-d869				ld hl, (display_write_tmp) 
-d869				ld de, display_cols 
-d869				add hl,de 
-d869				ld (display_write_tmp),hl 
-d869			 
-d869				djnz  .writeln 
-d869			 
-d869				pop bc 
-d869			 
-d869			 
-d869				ret 
-d869			endif 
-d869 e5				push hl 
-d86a c5				push bc 
-d86b d5				push de 
-d86c			 
-d86c			;	ld c, 2 
-d86c			;	;ld de, .cls 
-d86c			;	ld a, 27 
-d86c			;	rst $30 
-d86c			;	ld c, 2 
-d86c			;	;ld de, .cls 
-d86c			;	ld a, '[' 
-d86c			;	rst $30 
-d86c			; 
-d86c			;	ld c, 2 
-d86c			;	;ld de, .cls 
-d86c			;	ld a, 'H' 
-d86c			;	rst $30 
-d86c			; 
-d86c			 
-d86c 0e 02			ld c, 2 
-d86e				;ld de, .cls 
-d86e 3e 1b			ld a, 27 
-d870 f7				rst $30 
-d871			 
-d871			 
-d871 0e 02			ld c, 2 
-d873				;ld de, .cls 
-d873 3e 5b			ld a, '[' 
-d875 f7				rst $30 
-d876 0e 02			ld c, 2 
-d878				;ld de, .cls 
-d878 3e 32			ld a, '2' 
-d87a f7				rst $30 
-d87b 0e 02			ld c, 2 
-d87d				;ld de, .cls 
-d87d 3e 4a			ld a, 'J' 
-d87f f7				rst $30 
-d880 d1				pop de 
-d881 c1				pop bc 
-d882 e1				pop hl 
-d883			 
-d883			 
-d883 22 be eb		        ld (display_write_tmp), hl 	  
-d886 3e 00			ld a, kLCD_Line1 
-d888			        ;    CALL fLCD_Pos       ;Position cursor to location in A 
-d888 06 28			ld b, display_cols 
-d88a ed 5b be eb		ld de, (display_write_tmp) 
-d88e cd ec d8			call write_len_string 
-d891				 
-d891			 
-d891 e5			push hl 
-d892 d5			push de 
-d893 c5			push bc 
-d894 0e 07			ld c, 7 
-d896 f7				rst $30 
-d897 c1			pop bc 
-d898 d1			pop de 
-d899 e1			pop hl 
+d743 e5					push hl 
+d744 d5					push de 
+d745 cd ae 97				call monitor 
+d748 cd 2c 9d				call forth_warmstart 
+d74b c3 ac 96				jp warmstart_afterauto 
+d74e 76					halt 
+d74f			 
+d74f			 
+d74f .. 00		.typefaultn: db "NUM Type Expected TOS!",0 
+d766			 
+d766 d5			type_faults: 	push de 
+d767 e5					push hl 
+d768 cd 15 88				call clear_display 
+d76b 11 95 d7				   ld de, .typefaults 
+d76e 3e 00				ld a, display_row_1 
+d770 cd 27 88				call str_at_display 
+d773			;		    ld de, debug_mark 
+d773			if DEMARK_VERSION = 1 
+d773 ed 5b 60 ee		ld de, (debug_mark) 
+d777			endif 
+d777			 
+d777			if DEMARK_VERSION = 0 
+d777				ld de, debug_mark 
+d777			endif 
+d777 3e 11				ld a, display_row_1+17 
+d779 cd 27 88				call str_at_display 
+d77c cd 4d 88				call update_display 
+d77f			 
+d77f				; prompt before entering montior for investigating issue 
+d77f			 
+d77f 3e 78			ld a, display_row_4 
+d781 11 5a 97			ld de, endprog 
+d784			 
+d784 cd 4d 88			call update_display		 
+d787			 
+d787 cd f0 99			call next_page_prompt 
+d78a			 
+d78a e1					pop hl 
+d78b d1					pop de 
+d78c cd ae 97				call monitor 
+d78f cd 2c 9d				call forth_warmstart 
+d792 c3 ac 96				jp warmstart_afterauto 
+d795			 
+d795			 
+d795 .. 00		.typefaults: db "STR Type Expected TOS!",0 
+d7ac			 
+d7ac			.show_fault: 	 
+d7ac d5					push de 
+d7ad cd 15 88				call clear_display 
+d7b0 d1					pop de 
+d7b1 3e 00				ld a, display_row_1 
+d7b3 cd 27 88				call str_at_display 
+d7b6			;		    ld de, debug_mark 
+d7b6			if DEMARK_VERSION = 1 
+d7b6 ed 5b 60 ee		ld de, (debug_mark) 
+d7ba			endif 
+d7ba			 
+d7ba			if DEMARK_VERSION = 0 
+d7ba				ld de, debug_mark 
+d7ba			endif 
+d7ba 3e 11				ld a, display_row_1+17 
+d7bc cd 27 88				call str_at_display 
+d7bf cd 4d 88				call update_display 
+d7c2			 
+d7c2				; prompt before entering montior for investigating issue 
+d7c2			 
+d7c2 3e 78			ld a, display_row_4 
+d7c4 11 5a 97			ld de, endprog 
+d7c7			 
+d7c7 cd 4d 88			call update_display		 
+d7ca			 
+d7ca cd f0 99			call next_page_prompt 
+d7cd			 
+d7cd e1					pop hl 
+d7ce d1					pop de 
+d7cf cd ae 97				call monitor 
+d7d2			; do a dump to cli and not warmstart so we preserve all of the uwords.  
+d7d2			; TODO Make optional fault restart to cli or warm boot? 
+d7d2					;jp warmstart 
+d7d2 c3 ef 96				jp cli 
+d7d5 76					halt 
+d7d6			 
+d7d6			 
+d7d6			; handle the auto run of code from files in storage 
+d7d6			 
+d7d6			 
+d7d6			include "forth_startup.asm" 
+d7d6			; Which startup method to use? 
+d7d6			; 
+d7d6			; version 1 - allows for a single stored file to be selected to run at start up (if se storage is enabled) 
+d7d6			; followed by loading of a list of scripts in eeprom 
+d7d6			 
+d7d6			; version 2 - if se storage is enabled then auto load all files which begin with a '*' else use loading 
+d7d6			; from eeprom 
+d7d6			 
+d7d6			; Select with define in main stubs 
+d7d6			 
+d7d6			if STARTUP_V1 
+d7d6				include "forth_startupv1.asm" 
+d7d6			; Startup script loading version 1 
+d7d6			 
+d7d6			; If SE storage is available first stage is to use the selected file 
+d7d6			; then go through the eeprom list 
+d7d6			 
+d7d6 .. 00		sprompt1: db "Startup load...",0 
+d7e6 .. 00		sprompt2: db "Run? 1=No *=End #=All",0 
+d7fc			 
+d7fc			 
+d7fc			 
+d7fc			 
+d7fc			forth_startup: 
+d7fc 21 5d c3			ld hl, startcmds 
+d7ff 3e 00			ld a, 0 
+d801 32 c1 e6			ld (os_last_cmd), a    ; tmp var to skip prompts if doing all 
+d804			 
+d804 e5			.start1:	push hl 
+d805 cd 15 88			call clear_display 
+d808 11 d6 d7			ld de, sprompt1 
+d80b 3e 00		        ld a, display_row_1 
+d80d cd 27 88			call str_at_display 
+d810 11 e6 d7			ld de, sprompt2 
+d813 3e 28		        ld a, display_row_2 
+d815 cd 27 88			call str_at_display 
+d818 e1				pop hl 
+d819 e5				push hl 
+d81a 5e				ld e,(hl) 
+d81b 23				inc hl 
+d81c 56				ld d,(hl) 
+d81d 3e 50		        ld a, display_row_3 
+d81f cd 27 88			call str_at_display 
+d822 cd 4d 88			call update_display 
+d825			 
+d825			 
+d825 3a c1 e6			ld a, (os_last_cmd) 
+d828 fe 00			cp 0 
+d82a 28 05			jr z, .startprompt 
+d82c cd 48 87			call delay250ms 
+d82f 18 24			jr .startdo 
+d831				 
+d831				 
+d831			 
+d831			.startprompt: 
+d831			 
+d831 3e 9f			ld a,display_row_4 + display_cols - 1 
+d833 11 ee 99		        ld de, endprg 
+d836 cd 27 88			call str_at_display 
+d839 cd 4d 88			call update_display 
+d83c cd 54 87			call delay1s 
+d83f cd 82 d9			call cin_wait 
+d842						 
+d842 fe 2a			cp '*' 
+d844 28 5e			jr z, .startupend1 
+d846 fe 23			cp '#' 
+d848 20 07			jr nz, .startno 
+d84a 3e 01			ld a, 1 
+d84c 32 c1 e6			ld (os_last_cmd),a 
+d84f 18 04			jr .startdo 
+d851 fe 31		.startno:	cp '1' 
+d853 28 3a			jr z,.startnxt  
+d855			 
+d855				; exec startup line 
+d855			.startdo:	 
+d855 e1				pop hl 
+d856 e5				push hl 
+d857				 
+d857 5e				ld e,(hl) 
+d858 23				inc hl 
+d859 56				ld d,(hl) 
+d85a eb				ex de,hl 
+d85b			 
+d85b e5				push hl 
+d85c			 
+d85c 3e 00			ld a, 0 
+d85e				;ld a, FORTH_END_BUFFER 
+d85e cd 1c 8e			call strlent 
+d861 23				inc hl   ; include zero term to copy 
+d862 06 00			ld b,0 
+d864 4d				ld c,l 
+d865 e1				pop hl 
+d866 11 9b e2			ld de, scratch 
+d869 ed b0			ldir 
+d86b			 
+d86b			 
+d86b 21 9b e2			ld hl, scratch 
+d86e cd cc 9d			call forthparse 
+d871 cd 04 9e			call forthexec 
+d874 cd 26 9d			call forthexec_cleanup 
+d877			 
+d877 3e 78			ld a, display_row_4 
+d879 11 5a 97			ld de, endprog 
+d87c			 
+d87c cd 4d 88			call update_display		 
+d87f			 
+d87f 3a c1 e6			ld a, (os_last_cmd) 
+d882 fe 00			cp 0 
+d884 20 09			jr nz, .startnxt 
+d886 cd f0 99			call next_page_prompt 
+d889 cd 15 88		        call clear_display 
+d88c cd 4d 88			call update_display		 
+d88f			 
+d88f				; move onto next startup line? 
+d88f			.startnxt: 
+d88f			 
+d88f cd 48 87			call delay250ms 
+d892 e1				pop hl 
+d893			 
+d893 23				inc hl 
+d894 23				inc hl 
+d895			 
+d895 e5				push hl 
+d896 5e				ld e, (hl) 
+d897 23				inc hl 
+d898 56				ld d, (hl) 
+d899 e1				pop hl 
+d89a				; TODO replace 0 test 
 d89a			 
-d89a				 
-d89a 2a be eb			ld hl, (display_write_tmp) 
-d89d 11 28 00			ld de, display_cols 
-d8a0 19				add hl,de 
-d8a1 22 be eb			ld (display_write_tmp),hl 
+d89a eb				ex de, hl 
+d89b cd e2 8a			call ishlzero 
+d89e			;	ld a,e 
+d89e			;	add d 
+d89e			;	cp 0    ; any left to do? 
+d89e eb				ex de, hl 
+d89f c2 04 d8			jp nz, .start1 
+d8a2 18 01			jr .startupend 
 d8a4			 
-d8a4				 
-d8a4 3e 28			ld a, kLCD_Line2 
-d8a6			        ;    CALL fLCD_Pos       ;Position cursor to location in A 
-d8a6 06 28			ld b, display_cols 
-d8a8 ed 5b be eb		ld de, (display_write_tmp) 
-d8ac cd ec d8			call write_len_string 
-d8af				 
-d8af 2a be eb			ld hl, (display_write_tmp) 
-d8b2 11 28 00			ld de, display_cols 
-d8b5 19				add hl,de 
-d8b6 22 be eb			ld (display_write_tmp),hl 
-d8b9			 
-d8b9 e5			push hl 
-d8ba d5			push de 
-d8bb c5			push bc 
-d8bc 0e 07			ld c, 7 
-d8be f7				rst $30 
-d8bf c1			pop bc 
-d8c0 d1			pop de 
-d8c1 e1			pop hl 
-d8c2			 
-d8c2				 
-d8c2 3e 50			ld a, kLCD_Line3 
-d8c4			         ;   CALL fLCD_Pos       ;Position cursor to location in A 
-d8c4 06 28			ld b, display_cols 
-d8c6 ed 5b be eb		ld de, (display_write_tmp) 
-d8ca cd ec d8			call write_len_string 
-d8cd				 
-d8cd 2a be eb			ld hl, (display_write_tmp) 
-d8d0 11 28 00			ld de, display_cols 
-d8d3 19				add hl,de 
-d8d4 22 be eb			ld (display_write_tmp),hl 
+d8a4 e1			.startupend1: pop hl 
+d8a5			.startupend: 
+d8a5			 
+d8a5 cd 15 88			call clear_display 
+d8a8 cd 4d 88			call update_display 
+d8ab c9				ret 
+d8ac			if STORAGE_SE 
+d8ac			 
+d8ac			sprompt3: db "Loading from start-up file?:",0 
+d8ac			sprompt4: db "(Y=Any key/N=No)",0 
+d8ac			 
+d8ac			 
+d8ac			forth_autoload: 
+d8ac			 
+d8ac				; load block 0 of store 1 
+d8ac				 
+d8ac				ld a, $fe      ; bit 0 clear 
+d8ac				ld (spi_device), a 
+d8ac			 
+d8ac				call storage_get_block_0 
+d8ac			 
+d8ac				ld a, (store_page+STORE_0_AUTOFILE) 
+d8ac			 
+d8ac				cp 0 
+d8ac				ret z     ; auto start not enabled 
+d8ac			 
+d8ac				call clear_display 
+d8ac			 
+d8ac				; set bank 
+d8ac			 
+d8ac					ld a, (store_page+STORE_0_BANKRUN) 
+d8ac					ld (spi_device), a 
+d8ac			 
+d8ac				; get file id to load from and get the file name to display 
+d8ac			 
+d8ac					ld a, (store_page+STORE_0_FILERUN) 
+d8ac			 
+d8ac					ld l, 0 
+d8ac					ld h, a 
+d8ac					ld de, store_page 
+d8ac			 
+d8ac					if DEBUG_FORTH_WORDS 
+d8ac						DMARK "ASp" 
+d8ac						CALLMONITOR 
+d8ac					endif 
+d8ac					call storage_read 
+d8ac			 
+d8ac					if DEBUG_FORTH_WORDS 
+d8ac						DMARK "ASr" 
+d8ac						CALLMONITOR 
+d8ac					endif 
+d8ac			 
+d8ac					call ishlzero 
+d8ac					ret z             ; file not found 
+d8ac			 
+d8ac					ld a, display_row_2 + 10 
+d8ac					ld de, store_page+3 
+d8ac					call str_at_display 
+d8ac				 
+d8ac			; 
+d8ac			 
+d8ac				ld a, display_row_1+5 
+d8ac				ld de, sprompt3 
+d8ac				call str_at_display 
+d8ac				ld a, display_row_3+15 
+d8ac				ld de, sprompt4 
+d8ac				call str_at_display 
+d8ac			 
+d8ac				call update_display 
+d8ac			 
+d8ac				call cin_wait 
+d8ac				cp 'n' 
+d8ac				ret z 
+d8ac				cp 'N' 
+d8ac				ret z 
+d8ac			 
+d8ac				call delay1s 
+d8ac			 
+d8ac				ld a, (store_page+2) 
+d8ac				ld (store_openmaxext), a    ; save count of ext 
+d8ac				ld a, 1  
+d8ac				ld (store_openext), a    ; save count of ext 
+d8ac			 
+d8ac			.autof:  
+d8ac				ld l , a 
+d8ac				 
+d8ac				ld a, (store_page) 
+d8ac				ld h, a	 
+d8ac				ld de, store_page 
+d8ac					if DEBUG_FORTH_WORDS 
+d8ac						DMARK "ASl" 
+d8ac						CALLMONITOR 
+d8ac					endif 
+d8ac					call storage_read 
+d8ac				call ishlzero 
+d8ac				ret z 
+d8ac			;	jr z, .autoend 
+d8ac			 
+d8ac					if DEBUG_FORTH_WORDS 
+d8ac						DMARK "ASc" 
+d8ac						CALLMONITOR 
+d8ac					endif 
+d8ac				ld de, store_page+2 
+d8ac				ld a, display_row_4 
+d8ac				call str_at_display 
+d8ac			 
+d8ac				call update_display 
+d8ac				call delay250ms 
+d8ac			 
+d8ac			 
+d8ac			 
+d8ac				ld hl, store_page+2 
+d8ac				call forthparse 
+d8ac				call forthexec 
+d8ac				call forthexec_cleanup 
+d8ac			 
+d8ac				 
+d8ac				ld a, (store_openext) 
+d8ac				inc a 
+d8ac				ld (store_openext), a    ; save count of ext 
+d8ac			 
+d8ac				jr .autof 
+d8ac			;.autofdone: 
+d8ac			; 
+d8ac			;		if DEBUG_FORTH_WORDS 
+d8ac			;			DMARK "ASx" 
+d8ac			;			CALLMONITOR 
+d8ac			;		endif 
+d8ac			;;	call clear_display 
+d8ac			;	ret 
+d8ac			 
+d8ac			 
+d8ac			 
+d8ac			endif 
+# End of file forth_startupv1.asm
+d8ac			endif 
+d8ac			if STARTUP_V2 
+d8ac				include "forth_startupv2.asm" 
+d8ac			endif 
+d8ac			 
+# End of file forth_startup.asm
+d8ac			 
+d8ac			; eof 
+# End of file forth_kernel.asm
+d8ac			;include "nascombasic.asm" 
+d8ac			;include "basicZ80.asm" 
+d8ac			 
+d8ac			 
+d8ac			 
+d8ac			; find out where the code ends if loaded into RAM (for SC114) 
+d8ac			;endofcode:  
+d8ac			;	nop 
+d8ac			 
+d8ac			 
+d8ac			; jump to nmi vector 
+d8ac			 
+d8ac			init_nmi: 
+d8ac			 
+d8ac 3e c9			ld a, $c9   ; RET 
+d8ae 32 6e ee			ld (nmi_vector), a 
+d8b1			if BASE_KEV 
+d8b1				ld a, $c3   ; jp 
+d8b1				ld (nmi_vector), a 
+d8b1				ld hl, led_on 
+d8b1				ld (nmi_vector+1), hl 
+d8b1			endif 
+d8b1 c9				ret 
+d8b2			 
+d8b2			; Clear the hardware flag for nmi use 
+d8b2			 
+d8b2			clear_nmi: 
+d8b2 f5				push af 
+d8b3 3a 72 ee		        ld a, (hardware_word+1) 
+d8b6 cb bf			res 7,a 
+d8b8 32 72 ee		        ld (hardware_word+1),a 
+d8bb f1				pop af 
+d8bc c9				ret 
+d8bd			 
+d8bd			nmi: 
+d8bd e5				push hl 
+d8be d5				push de 
+d8bf c5				push bc 
+d8c0 f5				push af 
+d8c1			 
+d8c1				; check to see if already nmi has been set 
+d8c1			 
+d8c1 3a 72 ee		        ld a, (hardware_word+1) 
+d8c4			 
+d8c4 cb 7f			bit 7, a 
+d8c6 20 08			jr nz, .rest     ; yes so skip any vector calls	 
+d8c8				 
+d8c8			 
+d8c8				; set the hardware flag for nmi use 
+d8c8 cb ff			set 7,a 
+d8ca 32 72 ee		        ld (hardware_word+1),a 
+d8cd			 
+d8cd				; call user function 
+d8cd cd 6e ee			call nmi_vector 
+d8d0			 
+d8d0 f5			.rest:	push af 
+d8d1 c5				push bc 
+d8d2 d5				push de 
+d8d3 e5				push hl 
+d8d4 ed 45			retn 
+d8d6			 
+d8d6			 
+d8d6			; eof 
+d8d6			 
+# End of file main.asm
+d8d6			;include "firmware_lcd_4x40.asm" 
+d8d6			;;include "firmware_lcd_4x20.asm" 
+d8d6			include "firmware_serial_display.asm" 
+d8d6			 
+d8d6			; Serial display interface for SC114 
+d8d6			 
+d8d6			 
+d8d6			display_row_1: equ 0 
+d8d6			display_row_2: equ display_row_1+display_cols 
+d8d6			display_row_3: equ display_row_2 + display_cols 
+d8d6			display_row_4: equ display_row_3 + display_cols 
+d8d6			 
+d8d6			kLCDWidth:  EQU display_cols             ;Width in characters 
+d8d6			kLCD_Line1: EQU 0x00  
+d8d6			kLCD_Line2: EQU kLCD_Line1+kLCDWidth 
+d8d6			; E1 
+d8d6			kLCD_Line3: EQU kLCD_Line2+kLCDWidth 
+d8d6			kLCD_Line4: EQU kLCD_Line3+kLCDWidth  
+d8d6			 
+d8d6			lcd_init: 
+d8d6				; no init as handled by the SCM bios 
+d8d6 c9				ret 
 d8d7			 
-d8d7 e5			push hl 
-d8d8 d5			push de 
-d8d9 c5			push bc 
-d8da 0e 07			ld c, 7 
-d8dc f7				rst $30 
-d8dd c1			pop bc 
-d8de d1			pop de 
-d8df e1			pop hl 
-d8e0			 
-d8e0				 
-d8e0 3e 78			ld a, kLCD_Line4 
-d8e2			          ;  CALL fLCD_Pos       ;Position cursor to location in A 
-d8e2 06 28			ld b, display_cols 
-d8e4 ed 5b be eb		ld de, (display_write_tmp) 
-d8e8 cd ec d8			call write_len_string 
-d8eb c9					ret 
-d8ec			 
-d8ec			 
-d8ec				; write out a fixed length string given in b from de 
-d8ec			 
-d8ec 1a			write_len_string:   LD   A, (DE)        ;Get character from string 
-d8ed cd 5f d8		            CALL fLCD_Data      ;Write character to display 
-d8f0 13				inc de 
-d8f1 10 f9			djnz write_len_string 
-d8f3 c9				ret 
-d8f4			 
-d8f4			 
-d8f4			; eof 
+d8d7			 
+d8d7			; low level functions for direct screen writes 
+d8d7			 
+d8d7			; output char at pos? 
+d8d7			fLCD_Str: 
+d8d7			        ;out (SC114_SIO_1_OUT),a 
+d8d7 c5				push bc 
+d8d8 0e 02			ld c, $02 
+d8da f7				rst $30 
+d8db c1				pop bc 
+d8dc c9				ret 
+d8dd			 
+d8dd			; position the cursor on the screen using A as realtive point in screen buffer (i.e. A=(x+(width/y))) 
+d8dd			fLCD_Pos: 
+d8dd				; use ASCII escape to position 
+d8dd			        ;out (SC114_SIO_1_OUT),a 
+d8dd c5				push bc 
+d8de 0e 02			ld c, $02 
+d8e0 f7				rst $30 
+d8e1 c1				pop bc 
+d8e2			 
+d8e2 c9				ret 
+d8e3			 
+d8e3			; output char at pos 
+d8e3			fLCD_Data: 
+d8e3			      ;  out (SC114_SIO_1_OUT),a 
+d8e3 c5				push bc 
+d8e4 0e 02			ld c, $02 
+d8e6 f7				rst $30 
+d8e7 c1				pop bc 
+d8e8			 
+d8e8 c9				ret 
+d8e9			 
+d8e9			; ascii cls  
+d8e9			 
+d8e9 1b 5b 48 00	.cls:   db 27, '[', 'H', 0 
+d8ed			 
+d8ed			; write the frame buffer given in hl to hardware  
+d8ed			write_display: 
+d8ed			 
+d8ed			API: equ 0 
+d8ed			 
+d8ed			if API 
+d8ed				push bc 
+d8ed				ld b, 4 
+d8ed			 
+d8ed			        ld (display_write_tmp), hl 	  
+d8ed			 
+d8ed				; clear and home cursor 
+d8ed			 
+d8ed				ld c, 6 
+d8ed				ld de, .cls 
+d8ed				rst $30 
+d8ed			 
+d8ed			 
+d8ed			.writeln: 
+d8ed			 
+d8ed				ld de, (display_write_tmp) 
+d8ed				ld c, 6 
+d8ed				rst $30 
+d8ed				ld c, 7 
+d8ed				rst $30 
+d8ed			 
+d8ed				ld hl, (display_write_tmp) 
+d8ed				ld de, display_cols 
+d8ed				add hl,de 
+d8ed				ld (display_write_tmp),hl 
+d8ed			 
+d8ed				djnz  .writeln 
+d8ed			 
+d8ed				pop bc 
+d8ed			 
+d8ed			 
+d8ed				ret 
+d8ed			endif 
+d8ed e5				push hl 
+d8ee c5				push bc 
+d8ef d5				push de 
+d8f0			 
+d8f0			;	ld c, 2 
+d8f0			;	;ld de, .cls 
+d8f0			;	ld a, 27 
+d8f0			;	rst $30 
+d8f0			;	ld c, 2 
+d8f0			;	;ld de, .cls 
+d8f0			;	ld a, '[' 
+d8f0			;	rst $30 
+d8f0			; 
+d8f0			;	ld c, 2 
+d8f0			;	;ld de, .cls 
+d8f0			;	ld a, 'H' 
+d8f0			;	rst $30 
+d8f0			; 
+d8f0			 
+d8f0 0e 02			ld c, 2 
+d8f2				;ld de, .cls 
+d8f2 3e 1b			ld a, 27 
+d8f4 f7				rst $30 
+d8f5			 
+d8f5			 
+d8f5 0e 02			ld c, 2 
+d8f7				;ld de, .cls 
+d8f7 3e 5b			ld a, '[' 
+d8f9 f7				rst $30 
+d8fa 0e 02			ld c, 2 
+d8fc				;ld de, .cls 
+d8fc 3e 32			ld a, '2' 
+d8fe f7				rst $30 
+d8ff 0e 02			ld c, 2 
+d901				;ld de, .cls 
+d901 3e 4a			ld a, 'J' 
+d903 f7				rst $30 
+d904 d1				pop de 
+d905 c1				pop bc 
+d906 e1				pop hl 
+d907			 
+d907			 
+d907 22 be eb		        ld (display_write_tmp), hl 	  
+d90a 3e 00			ld a, kLCD_Line1 
+d90c			        ;    CALL fLCD_Pos       ;Position cursor to location in A 
+d90c 06 28			ld b, display_cols 
+d90e ed 5b be eb		ld de, (display_write_tmp) 
+d912 cd 70 d9			call write_len_string 
+d915				 
+d915			 
+d915 e5			push hl 
+d916 d5			push de 
+d917 c5			push bc 
+d918 0e 07			ld c, 7 
+d91a f7				rst $30 
+d91b c1			pop bc 
+d91c d1			pop de 
+d91d e1			pop hl 
+d91e			 
+d91e				 
+d91e 2a be eb			ld hl, (display_write_tmp) 
+d921 11 28 00			ld de, display_cols 
+d924 19				add hl,de 
+d925 22 be eb			ld (display_write_tmp),hl 
+d928			 
+d928				 
+d928 3e 28			ld a, kLCD_Line2 
+d92a			        ;    CALL fLCD_Pos       ;Position cursor to location in A 
+d92a 06 28			ld b, display_cols 
+d92c ed 5b be eb		ld de, (display_write_tmp) 
+d930 cd 70 d9			call write_len_string 
+d933				 
+d933 2a be eb			ld hl, (display_write_tmp) 
+d936 11 28 00			ld de, display_cols 
+d939 19				add hl,de 
+d93a 22 be eb			ld (display_write_tmp),hl 
+d93d			 
+d93d e5			push hl 
+d93e d5			push de 
+d93f c5			push bc 
+d940 0e 07			ld c, 7 
+d942 f7				rst $30 
+d943 c1			pop bc 
+d944 d1			pop de 
+d945 e1			pop hl 
+d946			 
+d946				 
+d946 3e 50			ld a, kLCD_Line3 
+d948			         ;   CALL fLCD_Pos       ;Position cursor to location in A 
+d948 06 28			ld b, display_cols 
+d94a ed 5b be eb		ld de, (display_write_tmp) 
+d94e cd 70 d9			call write_len_string 
+d951				 
+d951 2a be eb			ld hl, (display_write_tmp) 
+d954 11 28 00			ld de, display_cols 
+d957 19				add hl,de 
+d958 22 be eb			ld (display_write_tmp),hl 
+d95b			 
+d95b e5			push hl 
+d95c d5			push de 
+d95d c5			push bc 
+d95e 0e 07			ld c, 7 
+d960 f7				rst $30 
+d961 c1			pop bc 
+d962 d1			pop de 
+d963 e1			pop hl 
+d964			 
+d964				 
+d964 3e 78			ld a, kLCD_Line4 
+d966			          ;  CALL fLCD_Pos       ;Position cursor to location in A 
+d966 06 28			ld b, display_cols 
+d968 ed 5b be eb		ld de, (display_write_tmp) 
+d96c cd 70 d9			call write_len_string 
+d96f c9					ret 
+d970			 
+d970			 
+d970				; write out a fixed length string given in b from de 
+d970			 
+d970 1a			write_len_string:   LD   A, (DE)        ;Get character from string 
+d971 cd e3 d8		            CALL fLCD_Data      ;Write character to display 
+d974 13				inc de 
+d975 10 f9			djnz write_len_string 
+d977 c9				ret 
+d978			 
+d978			 
+d978			; eof 
 # End of file firmware_serial_display.asm
-d8f4			;include "firmware_key_5x10.asm" 
-d8f4			;;include "firmware_key_4x10.asm" 
-d8f4			include "firmware_key_serial.asm" 
-d8f4			; Serial keyboard interface for SC114 
-d8f4			 
-d8f4			key_init: 
-d8f4				; init keyboard macro pointers 
-d8f4 21 00 00			ld hl, 0 
-d8f7 22 fe ee			ld (key_macroroot), hl 
-d8fa 22 fc ee			ld (key_macrolast), hl 
-d8fd				; no init as handled by the SCM bios 
-d8fd c9				ret 
-d8fe			 
-d8fe			 
-d8fe			cin_wait: 
-d8fe			;	ld a, 0 
-d8fe			;	ret 
-d8fe			 
-d8fe				;in a,(SC114_SIO_1_IN) 
-d8fe			        ; Use SCM API to get from whatever console device we are using 
-d8fe c5				push bc 
-d8ff 0e 01			ld c, $01 
-d901 f7				rst $30 
-d902 c1				pop bc 
-d903 c9				ret 
-d904			 
-d904			cinndb: 	 
-d904			cin: 
-d904			 
-d904			 
-d904 c5				push bc 
-d905			 
-d905				; any key waiting to process? 
-d905 0e 03			ld c, $03 
-d907 f7				rst $30 
-d908 28 05			jr z, .cin_skip 
-d90a			 
-d90a				; yep, get it 
-d90a			 
-d90a 0e 01			ld c, $01 
-d90c f7				rst $30 
-d90d c1				pop bc 
-d90e c9				ret 
-d90f			.cin_skip: 
-d90f 3e 00			ld a, 0 
-d911 c1				pop bc 
-d912 c9				ret 
-d913			 
-d913			 
-d913			 
-d913			 
+d978			;include "firmware_key_5x10.asm" 
+d978			;;include "firmware_key_4x10.asm" 
+d978			include "firmware_key_serial.asm" 
+d978			; Serial keyboard interface for SC114 
+d978			 
+d978			key_init: 
+d978				; init keyboard macro pointers 
+d978 21 00 00			ld hl, 0 
+d97b 22 fe ee			ld (key_macroroot), hl 
+d97e 22 fc ee			ld (key_macrolast), hl 
+d981				; no init as handled by the SCM bios 
+d981 c9				ret 
+d982			 
+d982			 
+d982			cin_wait: 
+d982			;	ld a, 0 
+d982			;	ret 
+d982			 
+d982				;in a,(SC114_SIO_1_IN) 
+d982			        ; Use SCM API to get from whatever console device we are using 
+d982 c5				push bc 
+d983 0e 01			ld c, $01 
+d985 f7				rst $30 
+d986 c1				pop bc 
+d987 c9				ret 
+d988			 
+d988			cinndb: 	 
+d988			cin: 
+d988			 
+d988			 
+d988 c5				push bc 
+d989			 
+d989				; any key waiting to process? 
+d989 0e 03			ld c, $03 
+d98b f7				rst $30 
+d98c 28 05			jr z, .cin_skip 
+d98e			 
+d98e				; yep, get it 
+d98e			 
+d98e 0e 01			ld c, $01 
+d990 f7				rst $30 
+d991 c1				pop bc 
+d992 c9				ret 
+d993			.cin_skip: 
+d993 3e 00			ld a, 0 
+d995 c1				pop bc 
+d996 c9				ret 
+d997			 
+d997			 
+d997			 
+d997			 
 # End of file firmware_key_serial.asm
-d913			endofcode:  
-d913			baseram:  
-d913 00				nop 
-d914			 
-d914			heap_start: equ baseram+15  ; Starting address of heap 
-d914			free_list:  equ baseram+10      ; Block struct for start of free list (MUST be 4 bytes) 
-d914			heap_size: equ  heap_end-heap_start      ; Number of bytes available in heap   TODO make all of user ram 
-d914			;VDU:  EQU     endofcode           ; BASIC Work space 
-d914			; eof 
-d914			 
+d997			endofcode:  
+d997			baseram:  
+d997 00				nop 
+d998			 
+d998			heap_start: equ baseram+15  ; Starting address of heap 
+d998			free_list:  equ baseram+10      ; Block struct for start of free list (MUST be 4 bytes) 
+d998			heap_size: equ  heap_end-heap_start      ; Number of bytes available in heap   TODO make all of user ram 
+d998			;VDU:  EQU     endofcode           ; BASIC Work space 
+d998			; eof 
+d998			 
 # End of file os_mega_sc114.asm
-d914
+d998

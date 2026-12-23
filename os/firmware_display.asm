@@ -441,16 +441,12 @@ endif
 		; debug code
 
 		ld a, (MENU_TOP_ITEM)
-		ld h, 0
+		ld h, a
+		ld a, (MENU_CUR_ITEM)
 		ld l, a
-		ld a, 25
+		ld a, 35
 		call display_word_at
 
-		ld a, (MENU_CUR_ITEM)
-		ld h, 0
-		ld l, a
-		ld a, 30
-		call display_word_at
 
 		; draw selection id '>' at 1
 
@@ -589,7 +585,7 @@ endif
 		cp 'z'             ; CP/M
 		jr z, .mgod
 		cp ' '             ; CP/M
-		jr z, .goend
+		jp z, .goend
 		cp KEY_RIGHT
 		jr z, .goend
 		cp KEY_CR
@@ -628,22 +624,30 @@ menuitemptr:
 	; move up one
 .mgoup:
 		ld a, (MENU_CUR_ITEM)
-;		cp 0
-		or a
-		jp z, .mgscup
+		cp 0
+;		or a
+		jp z, .mloop      ; at the top of the list so cant go up
+
+		ld hl, MENU_TOP_ITEM
+		cp (hl)
+		jr z, .mgscup     ; at the top of the menu but there items above to scroll down
+
+		; else just go up a bit
+
 		dec a
-		ld (MENU_CUR_ITEM), a
+		ld (MENU_CUR_ITEM), a   ; up on the current displayed items
 		jp .mloop
 
-.mgscup:	ld hl, MENU_TOP_ITEM
+.mgscup:	; scroll the whole menu down
+		ld hl, MENU_TOP_ITEM
 ;		or a
-		cp (hl)
-		jp z, .mloop
+;		cp (hl)
+;		jp z, .mloop
 		dec (hl)
-;		ld hl, MENU_CUR_ITEM
-;		dec (hl)
-		ld a, (hl)
-		ld (MENU_CUR_ITEM), a
+		ld hl, MENU_CUR_ITEM
+		dec (hl)
+;		ld a, (hl)
+;		ld (MENU_CUR_ITEM), a
 		jp .mloop
 
 

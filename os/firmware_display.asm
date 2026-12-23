@@ -416,7 +416,7 @@ menu:
 		;ld (store_tmp1), hl
 		ld (MENU_ARRAY_PTR), hl
 		;ld (store_tmp2), a
-		ld (MENU_CUR_ITEM), a
+		ld (MENU_CUR_ITEM), a                ; position of the menu selector
 		ld (MENU_TOP_ITEM), a
 
 		; check for key bounce
@@ -435,51 +435,49 @@ endif
 		ld (display_fb_active), hl
 
 .mloop:		call clear_display
-		;call update_display
+
+
+
+		; debug code
+
+		ld a, (MENU_TOP_ITEM)
+		ld h, 0
+		ld l, a
+		ld a, 25
+		call display_word_at
+
+		ld a, (MENU_CUR_ITEM)
+		ld h, 0
+		ld l, a
+		ld a, 30
+		call display_word_at
 
 		; draw selection id '>' at 1
 
 		; init start of list display
 
 		ld a, 5
-		ld (MENU_ROW_TMP), a   ; display row count
-		;ld (store_tmp3), a   ; display row count
-		;ild a,( MENU_CUR_ITEM)
-		;ld ( MENU_TOP_ITEM), a
-		;ld a,( store_tmp2)
-		;ld (MENU_ITEM_CT), a   ; display item count
-		;ld (store_tmp2+1), a   ; display item count
+		ld (MENU_ROW_TMP), a                      ; display frame buffer position for current row 
 
-
-		ld a,(MENU_TOP_ITEM)
+		ld a,(MENU_TOP_ITEM)           
 		ld (MENU_ITEM_LAST_SHOWN), a
-		ld (MENU_ITEM_CT), a
-		or a
+		ld (MENU_ITEM_CT), a           
+		ld a, 0
 		ld (MENU_MORE_ITEMS), a
 		ld b, 4
 .mitemlp:	push bc
 		ld a, (MENU_ITEM_CT)
 		;ld a,(store_tmp2+1)
-		ld l, a
-		ld h, 0
-		add hl, hl
-		ld de, (MENU_ARRAY_PTR)
-		;ld de, (store_tmp1)
-		add hl, de
-		ld a, (hl)
-		inc hl
-		ld h,(hl)
-		ld l, a
 
-
-		call ishlzero
+		call menuitemptr
 		jr z, .nodn
 
 		ex de, hl
 		ld a, (MENU_ROW_TMP)
 		;ld a, (store_tmp3)
 		call str_at_display
-		
+	
+		; calculate start of next row in frame buffer	
 		ld a, (MENU_ROW_TMP)
 		sub 4
 		ld de, .mbar
@@ -540,9 +538,12 @@ endif
 
 ;   not exhusted the item list so display a down arrow
 
+		ld a, (MENU_ITEM_LAST_SHOWN)
+		call menuitemptr
+		jr z, .nodownarrow
 		ld a, 1
 		ld (MENU_MORE_ITEMS), a
-
+.nodownarrow:
 		; draw options to fill the screens with active item on line 1
 		; if current option is 2 or more then display ^ in top
 
@@ -557,8 +558,8 @@ endif
 		call str_at_display
 .nomore:
 	ld a, (MENU_TOP_ITEM)
-		cp 0
-;		or a
+;		cp 0
+		or a
 		jr z, .noup
 ;
 		ld a, 0
@@ -602,6 +603,24 @@ endif
 		jr z, .goback
 		jp .mloop
 
+
+; Calc pointer to menu item given A as the item reference
+menuitemptr:
+		ld l, a
+		ld h, 0
+		add hl, hl
+		ld de, (MENU_ARRAY_PTR)
+		;ld de, (store_tmp1)
+		add hl, de
+		ld a, (hl)
+		inc hl
+		ld h,(hl)
+		ld l, a
+
+
+		call ishlzero
+		ret
+
 .goback:
 	ld a, 0
 	jr .goend2
@@ -617,25 +636,84 @@ endif
 		jp .mloop
 
 .mgscup:	ld hl, MENU_TOP_ITEM
-		or a
+;		or a
 		cp (hl)
 		jp z, .mloop
 		dec (hl)
+;		ld hl, MENU_CUR_ITEM
+;		dec (hl)
 		ld a, (hl)
 		ld (MENU_CUR_ITEM), a
 		jp .mloop
 
 
 	; move down one
-.mgod:
-		ld a, (MENU_ITEM_LAST_SHOWN)
-;		dec a
-		ld b, a
+;.mgod:
+;		ld a, (MENU_ITEM_LAST_SHOWN)
+;;		dec a
+;		ld b, a
+;
+;		ld a, (MENU_CUR_ITEM)
+;		cp b
+;		jp z, .mgods
+;
+;		inc a
+;		ld (MENU_CUR_ITEM), a
+;		jp .mloop
+;
+;		; can we scroll down?
+;		
+;
+;		; on last row
+;
+;.mgods:		
+;		ld a, (MENU_TOP_ITEM)
+;		ld b, a
+;		ld a, (MENU_CUR_ITEM)
+;		sub 1
+;		sub b
+;		cp 3
+;		jp nz, .mloop
+;		; and there are more items we can scroll up...
+;		ld a, (MENU_MORE_ITEMS)
+;		cp 0
+;		jp z, .mloop
+;
+;	        ld hl, MENU_TOP_ITEM
+;		inc (hl)	
+;
+;;	        ld hl, MENU_CUR_ITEM
+;;		dec (hl)	
+;
+;
+;		jp .mloop
 
+
+; cursor down the menu
+
+.mgod:
+;		ld a, (MENU_ITEM_LAST_SHOWN)
+;;		dec a
+;		ld b, a
+
+
+		; are we on the last row of the display?
+
+		
+		ld a, (MENU_TOP_ITEM)
+		ld b, a
 		ld a, (MENU_CUR_ITEM)
-		cp b
+		cp 0
+		jr z, .mgod1
+;		sub 1
+		sub b
+		cp 3
+;		ld b, 3
+;		ld a, (MENU_CUR_ITEM)
+;		cp b
 		jp z, .mgods
 
+.mgod1:         ; move down a line
 		inc a
 		ld (MENU_CUR_ITEM), a
 		jp .mloop
@@ -643,30 +721,49 @@ endif
 		; can we scroll down?
 		
 
-		; on last row
+		; on last row 
 
-.mgods:		ld a, (MENU_TOP_ITEM)
-		ld b, a
-		ld a, (MENU_CUR_ITEM)
-		sub 1
-		sub b
-		cp 3
-		jp nz, .mloop
-		; and there are more items we can scroll up...
-		ld a, (MENU_MORE_ITEMS)
+.mgods:		
+		ld a, (MENU_MORE_ITEMS)     ; can scroll down?
 		cp 0
 		jp z, .mloop
 
-	        ld hl, MENU_TOP_ITEM
-		inc (hl)	
+		; any more items left to scroll to?
+
+		ld a, (MENU_CUR_ITEM)
+		inc a
+		call menuitemptr
+		jp z, .mloop      ; no so ignore
+
+		; yes so scroll the menu up
+		ld hl, MENU_TOP_ITEM
+		inc (hl)
+		ld hl, MENU_CUR_ITEM
+		inc (hl)
+
+; TODO detect end of list
+
+
+;		jp .mloop
+
+;		ld a, (MENU_TOP_ITEM)
+;		ld b, a
+;		ld a, (MENU_CUR_ITEM)
+;		sub 1
+;		sub b
+;		cp 3
+;		jp nz, .mloop
+
+;		; and there are more items we can scroll up...
+;
+;;	        ld hl, MENU_TOP_ITEM
+;		dec (hl)	
 
 ;	        ld hl, MENU_CUR_ITEM
-;		inc (hl)	
+;		dec (hl)	
 
 
 		jp .mloop
-
-
 .goend:
 		; get selected item number
 

@@ -600,8 +600,6 @@ endif
 		jr z, .goback
 		cp KEY_BS
 		jr z, .goback
-		cp 'x'                 ; CP/M
-		jr z, .goback
 		jp .mloop
 
 .goback:

@@ -8,8 +8,6 @@ Todo List/Enhancements:
 
 Bug list:
 
-* TODO BUG Stop menu scrolling past last item - still there after updates
-* TODO BUG MENU down arrow not disappearing on last item. OK if not enough to fill.
 
 * TODO BUG ed word has a rogue address pushed to stack when editing a record
 * TODO BUG ed word cant cope with lread. Do a check on READCONT and if true add a null to end of edit buffer
@@ -49,9 +47,7 @@ ESP32 via SPI
 
 Langague Enhancements:
 
-* TODO Add MENUS which is like MENU but instead of the item number selected it is a pointer to the menu item text
 * TODO Add CHECKBOX which functions like MENU but also takes a block of memory used as a check box value. If the prefilled value is 0 then dont allow toggle.
-* TODO Add to MENU word returning not just the number selected but also the string
 * TODO MENU to support multicolumn selections if width given?
 
 
@@ -277,6 +273,15 @@ Enter a line, save in memory, provide scrolling and editing of in memory and the
 
 Done Items
 ----------
+
+24th Dec 2026
+-------------
+
+
+* DONE Add MENUS which is like MENU but instead of the item number selected it is a pointer to the menu item text
+* DONE Add to MENU word returning not just the number selected but also the string
+* DONE BUG Stop menu scrolling past last item - still there after updates
+* DONE BUG MENU down arrow not disappearing on last item. OK if not enough to fill.
 
 23rd Nov 2026
 -------------

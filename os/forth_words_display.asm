@@ -720,7 +720,7 @@ endif
 	       NEXTW
 
 .MENU:
-	CWHEAD .ENDDISPLAY 92 "MENU" 4 WORD_FLAG_CODE
+	CWHEAD .MENUS 92 "MENU" 4 WORD_FLAG_CODE
 ; | MENU ( u1....ux n -- n ) Create a menu. n is the number of menu items on stack. Push number selection to TOS | DONE
 
 ;		; get number of items on the stack
@@ -804,6 +804,88 @@ endif
 
 	       NEXTW
 
+.MENUS:
+	CWHEAD .ENDDISPLAY 92 "MENUS" 5 WORD_FLAG_CODE
+; | MENUS ( u1....ux n -- u ) Create a menu. n is the number of menu items on stack. Push string selection to TOS | DONE
+
+;		; get number of items on the stack
+;
+	
+		FORTH_DSP_VALUEHL
+	
+		if DEBUG_FORTH_WORDS_KEY
+			DMARK "MNS"
+			CALLMONITOR
+		endif
+
+		ld b, l	
+;		dec b
+
+		FORTH_DSP_POP  ; TODO add stock underflow checks and throws 
+
+
+		; go directly through the stack to pluck out the string pointers and build an array
+
+;		FORTH_DSP
+
+		; hl contains top most stack item
+	
+		ld de, scratch
+
+.mbuilds:
+
+		FORTH_DSP_VALUEHL
+
+		if DEBUG_FORTH_WORDS
+			DMARK "MS3"
+			CALLMONITOR
+		endif
+		ex de, hl
+		ld (hl), e
+		inc hl
+		ld (hl), d
+		inc hl
+		ex de, hl
+
+		FORTH_DSP_POP  ;  add stock underflow checks and throws 
+
+		djnz .mbuilds
+
+		; done add term
+
+		ex de, hl
+		ld (hl), 0
+		inc hl
+		ld (hl), 0
+
+	
+		
+		ld hl, scratch
+
+		if DEBUG_FORTH_WORDS
+			DMARK "MSx"
+			CALLMONITOR
+		endif
+
+
+
+		ld a, 0
+		call menu
+
+
+
+		if DEBUG_FORTH_WORDS
+			DMARK "MSr"
+			CALLMONITOR
+		endif
+
+		;call forth_push_numhl
+		call forth_push_str
+
+
+
+
+	       NEXTW
 
 .ENDDISPLAY:
 

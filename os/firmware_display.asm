@@ -409,8 +409,12 @@ MENU_TOP_ITEM: equ store_tmp3+1
 MENU_MORE_ITEMS: equ store_tmp4
 MENU_ITEM_LAST_SHOWN: equ store_tmp4+1
 
-menu:
 
+; Pass HL as the table of pointers to menu items, A is the starting item number
+; On return A contains the item number selected and HL the pointer to the menu item string
+
+menu:
+		
 		; keep array pointer
 
 		;ld (store_tmp1), hl
@@ -787,6 +791,11 @@ menuitemptr:
 
 
 		call update_display
+
+		ld a, (MENU_CUR_ITEM)
+		;ld a,(store_tmp2+1)
+
+		call menuitemptr
 
 		pop af
 

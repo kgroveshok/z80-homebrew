@@ -307,6 +307,7 @@ Also refer to the auto start list examples as these contain extra words created 
 ### ADSP ( u1 --  ) Enable/Disable Auto screen updates (SLOW). | DONE
  If #0, use DRAW to refresh. Default is #1. #3 will enable direct screen writes bypassing full screen buffer updates for each write. 
 ### MENU ( u1....ux n -- n ) Create a menu. n is the number of menu items on stack. Push number selection to TOS | DONE
+### MENUS ( u1....ux n -- u ) Create a menu. n is the number of menu items on stack. Push string selection to TOS | DONE
 ## Program Flow Words
 ### IF ( w -- f ) If TOS is true exec code following up to THEN  | DONE
  Note: currently not supporting ELSE or nested IF

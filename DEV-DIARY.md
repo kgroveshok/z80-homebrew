@@ -46,6 +46,9 @@ ESP32 via SPI
 
 
 Langague Enhancements:
+----------------------
+
+* TODO Add a SORT ( u1 ... ux c d - u1 ... ux ) sort the top c strings or numbers? on the stack by direction d
 
 * TODO Add CHECKBOX which functions like MENU but also takes a block of memory used as a check box value. If the prefilled value is 0 then dont allow toggle.
 * TODO MENU to support multicolumn selections if width given?

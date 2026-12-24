@@ -144,6 +144,10 @@ User words are executed before system words so in theory you could replace syste
 While still a lot of dev going on see ![WORD-LIST.md](WORD-LIST.md) for watch is working and what is left to do. There is also a shell script that lists the words from the source and shows which ones are working and what are left to do.
 
 
+Using some of the built in words you can view user words with ease by selecting it from a menu:
+
+    uwords menus list cls .
+
 Demo Code
 =========
 
